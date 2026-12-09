@@ -29,3 +29,5 @@ public record SimShopPresenter(SimShopModel model, SimShopView view) implements 
         view.showUnique(model.uniqueClients(rows));
     }
 }
+
+// TODO скорее всего сделать не Record

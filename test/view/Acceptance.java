@@ -91,3 +91,5 @@ public class Acceptance {
         SwingUtilities.invokeAndWait(() -> new Acceptance().run());
     }
 }
+
+// TODO полностью переделать

@@ -31,5 +31,6 @@ final class Journal extends AbstractTableModel {
             case 6 -> sale.passportSeries()+" "+sale.passportNumber();
             default -> throw new IndexOutOfBoundsException(column);
         };
+        // TODO Возможно антипаттерн
     }
 }
