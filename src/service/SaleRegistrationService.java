@@ -20,12 +20,13 @@ public final class SaleRegistrationService {
         if (!isValidPassportSeries(form.passportSeries())) return "Серия паспорта — нужны 4 цифры";
         if (!isValidPassportNumber(form.passportNumber())) return "Номер паспорта — нужны 6 цифр";
         if (!isValidDepartmentCode(form.departmentCode())) return "Код подразделения — формат 000-000";
-        if (!isValidPhone(form.phone())) return "Телефон — + и от 2 до 15 цифр, первая от 1 до 9; для +7 нужны ещё 10 цифр. Без пробелов и скобок";
-        if (journal.containsPhone(form.phone())) return "Телефон уже оформлен";
+        String phone = normalizePhone(form.phone());
+        if (phone == null) return "Телефон — укажите международный номер с + или российский номер из 10 цифр, с 8 или +7. Допустимы пробелы, дефисы и парные скобки вокруг цифр";
+        if (journal.containsPhone(phone)) return "Телефон уже оформлен";
         if (!isValidDate(form.dateText())) return "Дата — укажите существующую дату в формате ДД.ММ.ГГГГ";
         if (plan == null) return "Тариф — выберите из списка";
         SimSale sale = new SimSale(LocalDate.parse(form.dateText(), DATE), form.fullName(),
-                form.passportSeries(), form.passportNumber(), form.departmentCode(), form.phone(),
+                form.passportSeries(), form.passportNumber(), form.departmentCode(), phone,
                 plan.toString(), plan.price());
         return journal.add(sale) ? null : "Телефон уже оформлен";
     }

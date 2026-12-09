@@ -25,9 +25,26 @@ public final class Validators {
     }
 
     public static boolean isValidPhone(String s) {
-        if (s == null || !s.matches("^\\+[1-9][0-9]{1,14}$")) return false;
-        // Preserve the existing length rule for numbers in the +7 numbering zone.
-        return !s.startsWith("+7") || s.matches("^\\+7[0-9]{10}$");
+        return normalizePhone(s) != null;
+    }
+
+    /** Returns a phone with an international prefix, or null for invalid input.
+     * Ten digits without a prefix are treated as a Russian number.
+     */
+    public static String normalizePhone(String s) {
+        String spaces = "[ \\u00A0\\u202F]*+";
+        String group = "(?:[0-9]++|\\([0-9]++\\))";
+        String format = "^" + spaces + "\\+?" + group
+                + "(?:" + spaces + "(?:-" + spaces + ")?" + group + ")*"
+                + spaces + "$";
+        if (s == null || !s.matches(format)) return null;
+
+        String phone = s.replaceAll("[ \\u00A0\\u202F()\\-]", "");
+        if (phone.matches("^[0-9]{10}$")) return "+7" + phone;
+        if (phone.matches("^[78][0-9]{10}$")) return "+7" + phone.substring(1);
+        if (!phone.matches("^\\+[1-9][0-9]{1,14}$")) return null;
+        if (phone.startsWith("+7") && phone.length() != 12) return null;
+        return phone;
     }
 
     public static boolean isValidDate(String s) {
