@@ -1,6 +1,7 @@
 package service;
 
 import java.time.LocalDate;
+import model.SaleEntry;
 import model.SaleForm;
 import model.SimSale;
 import model.Tariff;
@@ -9,25 +10,36 @@ import static validation.Validators.*;
 import static model.DateFormats.DATE;
 
 public final class SaleRegistrationService {
+    private static final String PHONE_TAKEN = "Телефон уже оформлен";
+
     private final SaleRepository journal;
 
     public SaleRegistrationService(SaleRepository journal) {
         this.journal = journal;
     }
 
-    public String tryAdd(SaleForm form, Tariff plan) {
-        if (form == null || !isValidFullName(form.fullName())) return "ФИО — минимум два слова, только буквы и дефис";
-        if (!isValidPassportSeries(form.passportSeries())) return "Серия паспорта — нужны 4 цифры";
-        if (!isValidPassportNumber(form.passportNumber())) return "Номер паспорта — нужны 6 цифр";
-        if (!isValidDepartmentCode(form.departmentCode())) return "Код подразделения — формат 000-000";
-        String phone = normalizePhone(form.phone());
-        if (phone == null) return "Телефон — укажите международный номер с + или российский номер из 10 цифр, с 8 или +7. Допустимы пробелы, дефисы и парные скобки вокруг цифр";
-        if (journal.containsPhone(phone)) return "Телефон уже оформлен";
-        if (!isValidDate(form.dateText())) return "Дата — укажите существующую дату в формате ДД.ММ.ГГГГ";
-        if (plan == null) return "Тариф — выберите из списка";
+    /** @throws IllegalArgumentException с текстом для пользователя, если данные некорректны */
+    public SaleEntry register(SaleForm form, Tariff plan) {
+        validate(form, plan);
         SimSale sale = new SimSale(LocalDate.parse(form.dateText(), DATE), form.fullName(),
-                form.passportSeries(), form.passportNumber(), form.departmentCode(), phone,
-                plan.toString(), plan.price());
-        return journal.add(sale) ? null : "Телефон уже оформлен";
+                form.passportSeries(), form.passportNumber(), form.departmentCode(), form.phone(),
+                plan, plan.price());
+        return journal.add(sale).orElseThrow(() -> new IllegalArgumentException(PHONE_TAKEN));
+    }
+
+    private void validate(SaleForm form, Tariff plan) {
+        require(form != null && isValidFullName(form.fullName()), "ФИО — минимум два слова, только буквы и дефис");
+        require(isValidPassportSeries(form.passportSeries()), "Серия паспорта — нужны 4 цифры");
+        require(isValidPassportNumber(form.passportNumber()), "Номер паспорта — нужны 6 цифр");
+        require(isValidDepartmentCode(form.departmentCode()), "Код подразделения — формат 000-000");
+        require(isValidPhone(form.phone()),
+                "Телефон — + и от 2 до 15 цифр, первая от 1 до 9; для +7 нужны ещё 10 цифр. Без пробелов и скобок");
+        require(!journal.containsPhone(form.phone()), PHONE_TAKEN);
+        require(isValidDate(form.dateText()), "Дата — укажите существующую дату в формате ДД.ММ.ГГГГ");
+        require(plan != null, "Тариф — выберите из списка");
+    }
+
+    private static void require(boolean condition, String message) {
+        if (!condition) throw new IllegalArgumentException(message);
     }
 }

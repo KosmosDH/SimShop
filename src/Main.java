@@ -1,8 +1,9 @@
-import javax.swing.SwingUtilities;
+import model.SimShopModel;
 import view.Shop;
 
-public final class Main {
-    public static void main(String[] args) {
-        SwingUtilities.invokeLater(Shop::openWindow);
-    }
+import javax.swing.*;
+
+void main() {
+    SimShopModel model = new SimShopModel();
+    SwingUtilities.invokeLater(() -> Shop.openWindow(model));
 }
