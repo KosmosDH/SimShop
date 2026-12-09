@@ -4,19 +4,14 @@ import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 import java.util.List;
 
-import static test.TestAssert.*;
+import org.junit.jupiter.api.Test;
 
-public final class ModelEntitiesTest {
+import static org.junit.jupiter.api.Assertions.*;
 
-    public static void runAll() {
-        testTariffEnum();
-        testDateFormats();
-        testSaleFormAndSimSale();
-        testSimShopModelFacade();
-        System.out.println("[OK] ModelEntitiesTest");
-    }
+class ModelEntitiesTest {
 
-    public static void testTariffEnum() {
+    @Test
+    void testTariffEnum() {
         assertEquals(4, Tariff.values().length);
         assertEquals(300, Tariff.START.price());
         assertEquals(500, Tariff.OPTIMUM.price());
@@ -36,7 +31,8 @@ public final class ModelEntitiesTest {
         assertNull(Tariff.fromLabel(null));
     }
 
-    public static void testDateFormats() {
+    @Test
+    void testDateFormats() {
         LocalDate parsed = LocalDate.parse("03.12.2026", DateFormats.DATE);
         assertEquals(LocalDate.of(2026, 12, 3), parsed);
         assertEquals("03.12.2026", parsed.format(DateFormats.DATE));
@@ -45,7 +41,8 @@ public final class ModelEntitiesTest {
         assertThrows(DateTimeParseException.class, () -> LocalDate.parse("31.04.2026", DateFormats.DATE));
     }
 
-    public static void testSaleFormAndSimSale() {
+    @Test
+    void testSaleFormAndSimSale() {
         SaleForm form = new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026");
         assertEquals("Егор Орлов", form.fullName());
         assertEquals("4517", form.passportSeries());
@@ -59,7 +56,8 @@ public final class ModelEntitiesTest {
         assertEquals("Оптимум", sale.tariff());
     }
 
-    public static void testSimShopModelFacade() {
+    @Test
+    void testSimShopModelFacade() {
         SimShopModel model = new SimShopModel();
         assertEquals(12, model.size());
         assertEquals(List.of("Старт", "Оптимум", "Безлим", "Премиум"), SimShopModel.TARIFFS);
@@ -75,9 +73,5 @@ public final class ModelEntitiesTest {
         String err = model.tryAdd(new SaleForm("Иван Иностранцев", "4518", "112233", "450-011", "+447911123456", "03.12.2026"), Tariff.PREMIUM);
         assertNull(err);
         assertEquals(14, model.size());
-    }
-
-    public static void main(String[] args) {
-        runAll();
     }
 }

@@ -7,19 +7,14 @@ import view.SimShopView;
 import java.util.ArrayList;
 import java.util.List;
 
-import static test.TestAssert.*;
+import org.junit.jupiter.api.Test;
 
-public final class SimShopPresenterTest {
+import static org.junit.jupiter.api.Assertions.*;
 
-    public static void runAll() {
-        testRefresh();
-        testOnAddSuccess();
-        testOnAddValidationError();
-        testFilterPeriodAndStatTariffListeners();
-        System.out.println("[OK] SimShopPresenterTest");
-    }
+class SimShopPresenterTest {
 
-    public static void testRefresh() {
+    @Test
+    void testRefresh() {
         SimShopModel model = new SimShopModel();
         FakeShopView view = new FakeShopView();
         SimShopPresenter presenter = new SimShopPresenter(model, view);
@@ -42,7 +37,8 @@ public final class SimShopPresenterTest {
         assertEquals(1, view.uniqueCount);
     }
 
-    public static void testOnAddSuccess() {
+    @Test
+    void testOnAddSuccess() {
         SimShopModel model = new SimShopModel();
         FakeShopView view = new FakeShopView();
         SimShopPresenter presenter = new SimShopPresenter(model, view);
@@ -60,7 +56,8 @@ public final class SimShopPresenterTest {
         assertEquals(13, view.totalCount);
     }
 
-    public static void testOnAddValidationError() {
+    @Test
+    void testOnAddValidationError() {
         SimShopModel model = new SimShopModel();
         FakeShopView view = new FakeShopView();
         SimShopPresenter presenter = new SimShopPresenter(model, view);
@@ -76,7 +73,8 @@ public final class SimShopPresenterTest {
         assertEquals(12, model.size());
     }
 
-    public static void testFilterPeriodAndStatTariffListeners() {
+    @Test
+    void testFilterPeriodAndStatTariffListeners() {
         SimShopModel model = new SimShopModel();
         FakeShopView view = new FakeShopView();
         SimShopPresenter presenter = new SimShopPresenter(model, view);
@@ -136,9 +134,5 @@ public final class SimShopPresenterTest {
         @Override public void showError(String message) { this.errorMessage = message; }
         @Override public void clearError() { this.errorMessage = null; this.errorCleared = true; }
         @Override public void added(int id) { this.addedId = id; }
-    }
-
-    public static void main(String[] args) {
-        runAll();
     }
 }

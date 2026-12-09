@@ -1,21 +1,13 @@
 package validation;
 
-import static test.TestAssert.*;
+import org.junit.jupiter.api.Test;
 
-public final class ValidatorsTest {
+import static org.junit.jupiter.api.Assertions.*;
 
-    public static void runAll() {
-        testValidFullName();
-        testInvalidFullName();
-        testPassportSeries();
-        testPassportNumber();
-        testDepartmentCode();
-        testPhone();
-        testDate();
-        System.out.println("[OK] ValidatorsTest");
-    }
+class ValidatorsTest {
 
-    public static void testValidFullName() {
+    @Test
+    void testValidFullName() {
         String[] valid = {
                 "Егор Орлов",
                 "Анна Смирнова",
@@ -28,7 +20,8 @@ public final class ValidatorsTest {
         }
     }
 
-    public static void testInvalidFullName() {
+    @Test
+    void testInvalidFullName() {
         String[] invalid = {
                 null, "", "   ", "Анна", "Анна1", "Егор Орлов2",
                 "Анна_Смирнова", "-Анна Смирнова", "Анна Смирнова-"
@@ -38,7 +31,8 @@ public final class ValidatorsTest {
         }
     }
 
-    public static void testPassportSeries() {
+    @Test
+    void testPassportSeries() {
         assertTrue(Validators.isValidPassportSeries("4517"));
         assertTrue(Validators.isValidPassportSeries("0000"));
         assertFalse(Validators.isValidPassportSeries(null));
@@ -48,7 +42,8 @@ public final class ValidatorsTest {
         assertFalse(Validators.isValidPassportSeries("45a7"));
     }
 
-    public static void testPassportNumber() {
+    @Test
+    void testPassportNumber() {
         assertTrue(Validators.isValidPassportNumber("012345"));
         assertTrue(Validators.isValidPassportNumber("123456"));
         assertFalse(Validators.isValidPassportNumber(null));
@@ -58,7 +53,8 @@ public final class ValidatorsTest {
         assertFalse(Validators.isValidPassportNumber("12345a"));
     }
 
-    public static void testDepartmentCode() {
+    @Test
+    void testDepartmentCode() {
         assertTrue(Validators.isValidDepartmentCode("450-010"));
         assertTrue(Validators.isValidDepartmentCode("000-000"));
         assertFalse(Validators.isValidDepartmentCode(null));
@@ -70,7 +66,8 @@ public final class ValidatorsTest {
         assertFalse(Validators.isValidDepartmentCode("abc-def"));
     }
 
-    public static void testPhone() {
+    @Test
+    void testPhone() {
         assertTrue(Validators.isValidPhone("+79812223344"));
         assertTrue(Validators.isValidPhone("+79121234567"));
         assertTrue(Validators.isValidPhone("+12345678901"));
@@ -91,7 +88,8 @@ public final class ValidatorsTest {
         assertFalse(Validators.isValidPhone("+7912123456a"));
     }
 
-    public static void testDate() {
+    @Test
+    void testDate() {
         assertTrue(Validators.isValidDate("03.12.2026"));
         assertTrue(Validators.isValidDate("29.02.2024"));
         assertTrue(Validators.isValidDate("31.01.2026"));
@@ -105,9 +103,5 @@ public final class ValidatorsTest {
         assertFalse(Validators.isValidDate("29.02.2026"));
         assertFalse(Validators.isValidDate("00.12.2026"));
         assertFalse(Validators.isValidDate("03.13.2026"));
-    }
-
-    public static void main(String[] args) {
-        runAll();
     }
 }

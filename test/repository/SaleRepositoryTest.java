@@ -5,22 +5,18 @@ import model.SimSale;
 import java.time.LocalDate;
 import java.util.List;
 
-import static test.TestAssert.*;
+import org.junit.jupiter.api.Test;
 
-public final class SaleRepositoryTest {
+import static org.junit.jupiter.api.Assertions.*;
 
-    public static void runAll() {
-        testAddAndDuplicatePhone();
-        testIdAssignmentAndContainsPhone();
-        testFilteredByTariffAndName();
-        System.out.println("[OK] SaleRepositoryTest");
-    }
+class SaleRepositoryTest {
 
     private static SimSale sampleSale(String name, String phone, String tariff, int price) {
         return new SimSale(LocalDate.of(2026, 12, 3), name, "4512", "123456", "450-001", phone, tariff, price);
     }
 
-    public static void testAddAndDuplicatePhone() {
+    @Test
+    void testAddAndDuplicatePhone() {
         SaleRepository repo = new SaleRepository();
         assertEquals(0, repo.size());
 
@@ -32,7 +28,8 @@ public final class SaleRepositoryTest {
         assertEquals(1, repo.size());
     }
 
-    public static void testIdAssignmentAndContainsPhone() {
+    @Test
+    void testIdAssignmentAndContainsPhone() {
         SaleRepository repo = new SaleRepository();
         SimSale s1 = sampleSale("Анна Смирнова", "+79121234567", "Безлим", 900);
         SimSale s2 = sampleSale("Иван Петров", "+79121234568", "Старт", 300);
@@ -49,7 +46,8 @@ public final class SaleRepositoryTest {
         assertEquals(2, repo.id(s2));
     }
 
-    public static void testFilteredByTariffAndName() {
+    @Test
+    void testFilteredByTariffAndName() {
         SaleRepository repo = new SaleRepository();
         repo.add(sampleSale("Анна Смирнова", "+79121234567", "Безлим", 900));
         repo.add(sampleSale("Иван Петров", "+79121234568", "Старт", 300));
@@ -63,9 +61,5 @@ public final class SaleRepositoryTest {
 
         List<SimSale> empty = repo.filtered("Премиум", "яяяя");
         assertTrue(empty.isEmpty());
-    }
-
-    public static void main(String[] args) {
-        runAll();
     }
 }

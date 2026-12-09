@@ -6,16 +6,14 @@ import service.SaleRegistrationService;
 
 import java.util.List;
 
-import static test.TestAssert.*;
+import org.junit.jupiter.api.Test;
 
-public final class InitialSalesTest {
+import static org.junit.jupiter.api.Assertions.*;
 
-    public static void runAll() {
-        testLoadIntoLoads12SeedRecords();
-        System.out.println("[OK] InitialSalesTest");
-    }
+class InitialSalesTest {
 
-    public static void testLoadIntoLoads12SeedRecords() {
+    @Test
+    void testLoadIntoLoads12SeedRecords() {
         SaleRepository repo = new SaleRepository();
         SaleRegistrationService registration = new SaleRegistrationService(repo);
 
@@ -28,9 +26,5 @@ public final class InitialSalesTest {
         List<SimSale> all = repo.filtered("Все", "");
         assertEquals("Анна Смирнова", all.getFirst().fullName());
         assertEquals("Артём Новиков", all.getLast().fullName());
-    }
-
-    public static void main(String[] args) {
-        runAll();
     }
 }

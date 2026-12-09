@@ -9,22 +9,16 @@ import repository.SaleRepository;
 import java.time.LocalDate;
 import java.util.List;
 
-import static test.TestAssert.*;
+import org.junit.jupiter.api.Test;
 
-public final class ServicesTest {
+import static org.junit.jupiter.api.Assertions.*;
+
+class ServicesTest {
 
     private static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
 
-    public static void runAll() {
-        testRegistrationValidAndInternationalPhone();
-        testRegistrationRejectionsAndErrorMessages();
-        testStatisticsControlTable();
-        testStatisticsTariffRevenueTop3AndUnique();
-        testStatisticsAfterAddingNewSale();
-        System.out.println("[OK] ServicesTest");
-    }
-
-    public static void testRegistrationValidAndInternationalPhone() {
+    @Test
+    void testRegistrationValidAndInternationalPhone() {
         SaleRepository repo = new SaleRepository();
         SaleRegistrationService service = new SaleRegistrationService(repo);
 
@@ -37,7 +31,8 @@ public final class ServicesTest {
         assertEquals(2, repo.size());
     }
 
-    public static void testRegistrationRejectionsAndErrorMessages() {
+    @Test
+    void testRegistrationRejectionsAndErrorMessages() {
         SaleRepository repo = new SaleRepository();
         SaleRegistrationService service = new SaleRegistrationService(repo);
         InitialSales.loadInto(service);
@@ -68,7 +63,8 @@ public final class ServicesTest {
         assertEquals(12, repo.size());
     }
 
-    public static void testStatisticsControlTable() {
+    @Test
+    void testStatisticsControlTable() {
         SaleRepository repo = new SaleRepository();
         InitialSales.loadInto(new SaleRegistrationService(repo));
         SaleStatisticsService stats = new SaleStatisticsService(TODAY);
@@ -96,7 +92,8 @@ public final class ServicesTest {
         assertEquals(year, stats.countPeriod(rows, "Год"));
     }
 
-    public static void testStatisticsTariffRevenueTop3AndUnique() {
+    @Test
+    void testStatisticsTariffRevenueTop3AndUnique() {
         SaleRepository repo = new SaleRepository();
         InitialSales.loadInto(new SaleRegistrationService(repo));
         SaleStatisticsService stats = new SaleStatisticsService(TODAY);
@@ -119,7 +116,8 @@ public final class ServicesTest {
         assertEquals(0, stats.uniqueClients(empty));
     }
 
-    public static void testStatisticsAfterAddingNewSale() {
+    @Test
+    void testStatisticsAfterAddingNewSale() {
         SaleRepository repo = new SaleRepository();
         SaleRegistrationService reg = new SaleRegistrationService(repo);
         InitialSales.loadInto(reg);
@@ -129,9 +127,5 @@ public final class ServicesTest {
                 new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026"),
                 Tariff.OPTIMUM));
         checkControlRow(stats, repo.filtered("Все", ""), 13, 9500, "730.77", 5, 9, 7, 12);
-    }
-
-    public static void main(String[] args) {
-        runAll();
     }
 }
