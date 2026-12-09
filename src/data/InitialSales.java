@@ -24,8 +24,8 @@ public final class InitialSales {
             """;
         for (String line : seed.lines().toList()) {
             String[] fields = line.split("; ");
-            String error = registration.tryAdd(new SaleForm(fields[1], fields[2], fields[3], fields[4], fields[5], fields[0]), Tariff.fromLabel(fields[6]));
-            if (error != null) throw new IllegalStateException(error);
+            registration.register(new SaleForm(fields[1], fields[2], fields[3], fields[4], fields[5], fields[0]),
+                    Tariff.fromLabel(fields[6]));
         }
     }
 }
