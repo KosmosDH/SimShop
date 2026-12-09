@@ -1,0 +1,75 @@
+package model;
+
+import org.junit.jupiter.api.Test;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class SimShopModelTest {
+
+    private static SaleForm validForm() {
+        return new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026");
+    }
+
+    @Test
+    void startsWithTwelveSeedEntriesNumberedFromOne() {
+        SimShopModel model = new SimShopModel();
+        List<SaleEntry> entries = model.entries();
+        assertEquals(12, entries.size());
+        for (int i = 0; i < entries.size(); i++) {
+            assertEquals(i + 1, entries.get(i).number());
+        }
+    }
+
+    @Test
+    void referenceDateIsFixed() {
+        assertEquals(LocalDate.of(2026, 12, 3), SimShopModel.TODAY);
+    }
+
+    @Test
+    void registerAddsEntryWithNextNumber() {
+        SimShopModel model = new SimShopModel();
+        SaleEntry entry = model.register(validForm(), Tariff.OPTIMUM);
+
+        assertEquals(13, entry.number());
+        assertEquals(Tariff.OPTIMUM, entry.sale().tariff());
+        assertEquals(500, entry.sale().price());
+        assertEquals(LocalDate.of(2026, 12, 3), entry.sale().date());
+        assertEquals(13, model.entries().size());
+        assertEquals(entry, model.entries().getLast());
+    }
+
+    @Test
+    void registerRejectsInvalidFormWithUserMessage() {
+        SimShopModel model = new SimShopModel();
+        SaleForm bad = new SaleForm("Анна1", "4517", "012345", "450-010", "+79812223344", "03.12.2026");
+        IllegalArgumentException ex = assertThrows(IllegalArgumentException.class,
+                () -> model.register(bad, Tariff.OPTIMUM));
+        assertTrue(ex.getMessage().contains("ФИО"));
+        assertEquals(12, model.entries().size());
+    }
+
+    @Test
+    void entriesIsASnapshot() {
+        SimShopModel model = new SimShopModel();
+        List<SaleEntry> before = model.entries();
+        model.register(validForm(), Tariff.START);
+        assertEquals(12, before.size());
+        assertEquals(13, model.entries().size());
+    }
+
+    @Test
+    void statisticsDelegatesToService() {
+        SimShopModel model = new SimShopModel();
+        List<SimSale> all = model.entries().stream().map(SaleEntry::sale).toList();
+
+        SaleStatistics stats = model.statistics(all, Period.WEEK, Tariff.PREMIUM);
+
+        assertEquals(12, stats.shown());
+        assertEquals(9000, stats.revenue());
+        assertEquals(8, stats.periodCount());
+        assertEquals(3000, stats.tariffRevenue());
+    }
+}
