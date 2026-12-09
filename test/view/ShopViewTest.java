@@ -17,7 +17,7 @@ class ShopViewTest {
 
     @BeforeEach
     void setUp() throws Exception {
-        SwingUtilities.invokeAndWait(() -> ui = new Shop());
+        SwingUtilities.invokeAndWait(() -> ui = application.SimShopApplication.createShop(new model.SimShopModel()));
     }
 
     @Test
@@ -88,6 +88,7 @@ class ShopViewTest {
             assertEquals("Безлим — 1", ui.ranks[0].getText());
             assertEquals("Премиум — 1", ui.ranks[1].getText());
             assertEquals(" ", ui.ranks[2].getText());
+            ui.target.setSelectedItem(model.Tariff.PREMIUM);
             assertEquals("1500 ₽", ui.amount.getText());
         });
     }
@@ -123,11 +124,11 @@ class ShopViewTest {
         SwingUtilities.invokeAndWait(() -> {
             String[] valid = {"Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026"};
             for (int i = 0; i < valid.length; i++) {
-                ui.fields[i].setText(valid[i]);
+                ui.formFields.get(i).setText(valid[i]);
             }
 
-            String goodValue = ui.fields[fieldIndex].getText();
-            ui.fields[fieldIndex].setText(badValue);
+            String goodValue = ui.formFields.get(fieldIndex).getText();
+            ui.formFields.get(fieldIndex).setText(badValue);
             ui.submit.doClick(0);
 
             assertTrue(ui.message.getText().contains(expectedFieldLabel),
@@ -135,7 +136,7 @@ class ShopViewTest {
             assertEquals(0xbb2337, ui.message.getForeground().getRGB() & 0xffffff);
             assertEquals(12, ui.table.getRowCount());
 
-            ui.fields[fieldIndex].setText(goodValue);
+            ui.formFields.get(fieldIndex).setText(goodValue);
             assertEquals(" ", ui.message.getText());
         });
     }
@@ -146,9 +147,9 @@ class ShopViewTest {
         SwingUtilities.invokeAndWait(() -> {
             String[] valid = {"Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026"};
             for (int i = 0; i < valid.length; i++) {
-                ui.fields[i].setText(valid[i]);
+                ui.formFields.get(i).setText(valid[i]);
             }
-            ui.plan.setSelectedItem("Оптимум");
+            ui.plan.setSelectedItem(model.Tariff.OPTIMUM);
             ui.submit.doClick(0);
 
             assertEquals(13, ui.table.getRowCount());

@@ -32,17 +32,23 @@ public final class Validators {
      * Ten digits without a prefix are treated as a Russian number.
      */
     public static String normalizePhone(String s) {
+        if (s == null) return null;
+        long digits = s.chars().filter(character -> character >= '0' && character <= '9').count();
+        if (digits < 7 || digits > 17) return null;
+        // An optional national trunk prefix needs country-specific interpretation.
+        if (s.contains("(0)")) return null;
         String spaces = "[ \\u00A0\\u202F]*+";
         String group = "(?:[0-9]++|\\([0-9]++\\))";
         String format = "^" + spaces + "\\+?" + group
                 + "(?:" + spaces + "(?:-" + spaces + ")?" + group + ")*"
                 + spaces + "$";
-        if (s == null || !s.matches(format)) return null;
+        if (!s.matches(format)) return null;
 
         String phone = s.replaceAll("[ \\u00A0\\u202F()\\-]", "");
+        if (phone.startsWith("00")) phone = "+" + phone.substring(2);
         if (phone.matches("^[0-9]{10}$")) return "+7" + phone;
         if (phone.matches("^[78][0-9]{10}$")) return "+7" + phone.substring(1);
-        if (!phone.matches("^\\+[1-9][0-9]{1,14}$")) return null;
+        if (!phone.matches("^\\+[1-9][0-9]{6,14}$")) return null;
         if (phone.startsWith("+7") && phone.length() != 12) return null;
         return phone;
     }

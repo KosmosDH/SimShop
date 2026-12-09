@@ -1,4 +1,5 @@
 package model;
+import validation.Validators;
 
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
@@ -108,11 +109,11 @@ class ValidatorsTest {
     @CsvSource({
             "+79812223344, true",
             "+79121234567, true",
-            "89121234567, false",
+            "89121234567, true",
             "+7912123456, false",
             "+791212345678, false",
-            "79121234567, false",
-            "+7 912 123 45 67, false",
+            "79121234567, true",
+            "+7 912 123 45 67, true",
             "+7912123456a, false",
             "'', false"
     })

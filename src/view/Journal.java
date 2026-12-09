@@ -1,37 +1,47 @@
 package view;
-import model.DateFormats;
-import javax.swing.table.AbstractTableModel;
+
 import java.util.List;
-import java.util.function.ToIntFunction;
-import model.*;
+import java.util.OptionalInt;
+import javax.swing.table.AbstractTableModel;
+import javax.swing.table.TableColumnModel;
+import model.SaleEntry;
 
+/** Табличная модель журнала: только показывает переданные записи. */
 final class Journal extends AbstractTableModel {
-    private final String[] titles = {"№","Дата","ФИО","Телефон","Тариф","Цена ₽","Паспорт"};
-    private final ToIntFunction<SimSale> id;
-    private List<SimSale> rows = List.of();
+    private static final JournalColumn[] COLUMNS = JournalColumn.values();
 
-    Journal(ToIntFunction<SimSale> id) { this.id = id; }
+    private List<SaleEntry> entries = List.of();
 
-    void update(List<SimSale> rows) {
-        if (this.rows.equals(rows)) return;
-        this.rows = rows;
+    void update(List<SaleEntry> newEntries) {
+        // Тот же набор записей — таблицу не трогаем, чтобы не сбрасывать выделение и прокрутку.
+        if (entries.equals(newEntries)) return;
+        entries = List.copyOf(newEntries);
         fireTableDataChanged();
     }
-    public int getRowCount() { return rows.size(); }
-    public int getColumnCount() { return titles.length; }
-    public String getColumnName(int column) { return titles[column]; }
-    public Object getValueAt(int row, int column) {
-        SimSale sale = rows.get(row);
-        return switch(column) {
-            case 0 -> id.applyAsInt(sale);
-            case 1 -> sale.date().format(DateFormats.DATE);
-            case 2 -> sale.fullName();
-            case 3 -> sale.phone();
-            case 4 -> sale.tariff();
-            case 5 -> sale.price();
-            case 6 -> sale.passportSeries()+" "+sale.passportNumber();
-            default -> throw new IndexOutOfBoundsException(column);
-        };
-        // TODO Возможно антипаттерн
+
+    /** Номер строки таблицы, в которой показана запись с таким номером в журнале. */
+    OptionalInt rowOf(int entryNumber) {
+        for (int row = 0; row < entries.size(); row++) {
+            if (entries.get(row).number() == entryNumber) return OptionalInt.of(row);
+        }
+        return OptionalInt.empty();
     }
+
+    void applyColumnWidths(TableColumnModel columnModel) {
+        for (int column = 0; column < COLUMNS.length; column++) {
+            columnModel.getColumn(column).setPreferredWidth(COLUMNS[column].preferredWidth());
+        }
+    }
+
+    @Override
+    public int getRowCount() { return entries.size(); }
+
+    @Override
+    public int getColumnCount() { return COLUMNS.length; }
+
+    @Override
+    public String getColumnName(int column) { return COLUMNS[column].title(); }
+
+    @Override
+    public Object getValueAt(int row, int column) { return COLUMNS[column].valueOf(entries.get(row)); }
 }

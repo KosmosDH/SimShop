@@ -12,13 +12,36 @@ public class SimShopModel {
     public static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
     public static final List<String> TARIFFS = Arrays.stream(Tariff.values())
             .map(Tariff::toString).toList();
-    private final SaleStatisticsService statistics = new SaleStatisticsService(TODAY);
-
-    private final SaleRepository journal = new SaleRepository();
-    private final SaleRegistrationService registration = new SaleRegistrationService(journal);
+    private final SaleStatisticsService statistics;
+    private final SaleRepository journal;
+    private final SaleRegistrationService registration;
 
     public SimShopModel() {
+        this(new SaleRepository(), TODAY);
         InitialSales.loadInto(registration);
+    }
+
+    /** Creates a model using the supplied journal without loading demo records. */
+    public SimShopModel(SaleRepository journal, LocalDate referenceDate) {
+        this.journal = java.util.Objects.requireNonNull(journal);
+        this.statistics = new SaleStatisticsService(java.util.Objects.requireNonNull(referenceDate));
+        this.registration = new SaleRegistrationService(journal);
+    }
+
+    public List<SaleEntry> entries() {
+        return journal.findAll();
+    }
+
+    public List<SaleEntry> filteredEntries(String tariff, String nameQuery) {
+        return journal.filteredEntries(tariff, nameQuery);
+    }
+
+    public SaleEntry register(SaleForm form, Tariff tariff) {
+        return registration.register(form, tariff);
+    }
+
+    public SaleStatistics statistics(List<SimSale> sales, Period period, Tariff tariff) {
+        return statistics.calculate(sales, period, tariff);
     }
 
     public int size() { return journal.size(); }
@@ -34,7 +57,7 @@ public class SimShopModel {
     }
 
     public List<SimSale> filtered(String tariff, String nameQuery) {
-        return journal.filtered(tariff, nameQuery);
+        return filteredEntries(tariff, nameQuery).stream().map(SaleEntry::sale).toList();
     }
 
     public int countPeriod(List<SimSale> list, String period) {

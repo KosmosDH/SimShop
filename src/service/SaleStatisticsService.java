@@ -1,10 +1,13 @@
 package service;
 
 import model.SimSale;
+import model.SaleStatistics;
+import model.Period;
+import model.Tariff;
 
 import java.time.LocalDate;
-import java.time.YearMonth;
-import java.util.Comparator;
+
+
 import java.util.List;
 import java.util.Locale;
 import java.util.Map;
@@ -17,18 +20,31 @@ public final class SaleStatisticsService {
         this.referenceDate = referenceDate;
     }
 
+    public long totalRevenue(List<SimSale> sales) {
+        return sales.stream().mapToLong(SimSale::price).sum();
+    }
+
+    public long totalRevenueByTariff(List<SimSale> sales, String tariff) {
+        return sales.stream().filter(sale -> sale.tariff().equals(tariff))
+                .mapToLong(SimSale::price).sum();
+    }
+
+    public SaleStatistics calculate(List<SimSale> sales, Period period, Tariff tariff) {
+        return new SaleStatistics(sales.size(), totalRevenue(sales),
+                sales.stream().mapToInt(SimSale::price).average(),
+                countPeriod(sales, period == null ? null : period.toString()),
+                totalRevenueByTariff(sales, tariff == null ? null : tariff.toString()),
+                topTariffs(sales), uniqueClients(sales));
+    }
+
     public int countPeriod(List<SimSale> list, String period) {
-        return (int) list.stream().map(SimSale::date).filter(d -> switch(period) {
-            case "День" -> d.equals(referenceDate);
-            case "Неделя" -> !d.isBefore(referenceDate.minusDays(6)) && !d.isAfter(referenceDate);
-            case "Месяц" -> YearMonth.from(d).equals(YearMonth.from(referenceDate));
-            case "Год" -> d.getYear() == referenceDate.getYear();
-            case null, default -> false;
-        }).count();
+        Period selected = Period.fromLabel(period);
+        if (selected == null) return 0;
+        return (int) list.stream().filter(sale -> selected.includes(sale.date(), referenceDate)).count();
     }
 
     public int revenue(List<SimSale> list) {
-        return list.stream().mapToInt(SimSale::price).sum();
+        return Math.toIntExact(totalRevenue(list));
     }
 
     public String average(List<SimSale> list) {
@@ -38,16 +54,23 @@ public final class SaleStatisticsService {
     }
 
     public int revenueByTariff(List<SimSale> list, String tariff) {
-        return list.stream().filter(s -> s.tariff().equals(tariff)).mapToInt(SimSale::price).sum();
+        return Math.toIntExact(totalRevenueByTariff(list, tariff));
     }
 
     public List<String> top3(List<SimSale> list) {
-        Map<String, Long> counts = list.stream()
+        return topTariffs(list).stream()
+                .map(count -> count.tariff() + " — " + count.count()).toList();
+    }
+
+    private List<SaleStatistics.TariffCount> topTariffs(List<SimSale> sales) {
+        Map<String, Long> counts = sales.stream()
                 .collect(Collectors.groupingBy(SimSale::tariff, Collectors.counting()));
-        return counts.keySet().stream()
-                .sorted(Comparator.<String>comparingLong(counts::get).reversed()
-                        .thenComparing(Comparator.naturalOrder()))
-                .limit(3).map(t -> t + " — " + counts.get(t)).toList();
+        return counts.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed()
+                        .thenComparing(Map.Entry.comparingByKey()))
+                .limit(3)
+                .map(entry -> new SaleStatistics.TariffCount(entry.getKey(), entry.getValue()))
+                .toList();
     }
 
     public int uniqueClients(List<SimSale> list) {
