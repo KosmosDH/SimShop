@@ -8,6 +8,7 @@ import model.SaleEntry;
 import model.SimSale;
 
 public final class SaleRepository {
+
     private final Map<String, SaleEntry> byPhone = new LinkedHashMap<>();
 
     public synchronized boolean containsPhone(String phone) {

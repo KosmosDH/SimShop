@@ -7,6 +7,7 @@ import java.util.List;
 import java.util.function.Predicate;
 
 public class SaleListPresenter {
+
     private final SaleListView view;
     private final SimShopModel model;
 

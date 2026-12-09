@@ -5,6 +5,7 @@ import java.time.format.DateTimeParseException;
 import static model.DateFormats.DATE;
 
 public final class Validators {
+
     private Validators() {}
 
     public static boolean isValidFullName(String s) {
@@ -33,7 +34,7 @@ public final class Validators {
      */
     public static String normalizePhone(String s) {
         String spaces = "[ \\u00A0\\u202F]*+";
-        String group = "(?:[0-9]++|\\([0-9]++\\))";
+        String group = "[0-9]++|\\([0-9]++\\)";
         String format = "^" + spaces + "\\+?" + group
                 + "(?:" + spaces + "(?:-" + spaces + ")?" + group + ")*"
                 + spaces + "$";

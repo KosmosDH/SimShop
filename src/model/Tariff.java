@@ -1,6 +1,7 @@
 package model;
 
 public enum Tariff {
+
     START("Старт", 300),
     OPTIMUM("Оптимум", 500),
     UNLIMITED("Безлим", 900),

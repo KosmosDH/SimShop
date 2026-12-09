@@ -6,6 +6,7 @@ import java.util.function.BiPredicate;
 
 /** Период, за который считается количество оформлений. */
 public enum Period {
+
     DAY("День", LocalDate::equals),
     WEEK("Неделя", (date, reference) -> !date.isBefore(reference.minusDays(6)) && !date.isAfter(reference)),
     MONTH("Месяц", (date, reference) -> YearMonth.from(date).equals(YearMonth.from(reference))),

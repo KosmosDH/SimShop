@@ -10,6 +10,7 @@ import static validation.Validators.*;
 import static model.DateFormats.DATE;
 
 public final class SaleRegistrationService {
+
     private static final String PHONE_TAKEN = "Телефон уже оформлен";
 
     private final SaleRepository journal;

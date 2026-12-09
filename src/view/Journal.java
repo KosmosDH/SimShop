@@ -8,6 +8,7 @@ import model.SaleEntry;
 
 /** Табличная модель журнала: только показывает переданные записи. */
 final class Journal extends AbstractTableModel {
+
     private static final JournalColumn[] COLUMNS = JournalColumn.values();
 
     private List<SaleEntry> entries = List.of();

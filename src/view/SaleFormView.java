@@ -6,6 +6,7 @@ import model.Tariff;
 
 /** Форма оформления новой SIM-карты. */
 public interface SaleFormView {
+
     SaleForm getSaleForm();
     Tariff getTariff();
 

@@ -8,6 +8,7 @@ import service.SaleRegistrationService;
 import service.SaleStatisticsService;
 
 public class SimShopModel {
+
     public static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
 
     private final SaleRepository journal = new SaleRepository();

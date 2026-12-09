@@ -6,6 +6,7 @@ import java.util.List;
 
 /** Журнал оформлений с фильтрами и статистикой. */
 public interface SaleListView {
+
     SaleFilter getTariffFilter();
     String getFullNameQuery();
     Period getPeriod();

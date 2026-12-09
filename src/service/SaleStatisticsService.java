@@ -14,6 +14,7 @@ import java.util.OptionalDouble;
 import java.util.stream.Collectors;
 
 public final class SaleStatisticsService {
+
     private static final int TOP_TARIFFS_LIMIT = 3;
 
     private final LocalDate referenceDate;
@@ -54,7 +55,7 @@ public final class SaleStatisticsService {
                 .collect(Collectors.groupingBy(SimSale::tariff, Collectors.counting()));
         return counts.entrySet().stream()
                 .map(entry -> new TariffCount(entry.getKey(), entry.getValue()))
-                .sorted(Comparator.<TariffCount>comparingLong(TariffCount::count).reversed()
+                .sorted(Comparator.comparingLong(TariffCount::count).reversed()
                         .thenComparing(count -> count.tariff().toString()))
                 .limit(TOP_TARIFFS_LIMIT)
                 .toList();

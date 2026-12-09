@@ -8,6 +8,7 @@ import java.util.function.Function;
 
 /** Колонки журнала: заголовок, ширина и способ получить значение лежат в одном месте. */
 public enum JournalColumn {
+
     NUMBER("№", 44, SaleEntry::number),
     DATE("Дата", 110, entry -> entry.sale().date().format(DateFormats.DATE)),
     FULL_NAME("ФИО", 231, entry -> entry.sale().fullName()),

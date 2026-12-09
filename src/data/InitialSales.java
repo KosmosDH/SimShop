@@ -5,6 +5,7 @@ import model.Tariff;
 import service.SaleRegistrationService;
 
 public final class InitialSales {
+
     private InitialSales() {}
 
     public static void loadInto(SaleRegistrationService registration) {
@@ -22,6 +23,7 @@ public final class InitialSales {
             02.12.2026; Артём Новиков; 4516; 901234; 450-009; +79811112233; Оптимум
             03.12.2026; Артём Новиков; 4516; 901234; 450-009; +79811112234; Безлим
             """;
+
         for (String line : seed.lines().toList()) {
             String[] fields = line.split("; ");
             registration.register(new SaleForm(fields[1], fields[2], fields[3], fields[4], fields[5], fields[0]),

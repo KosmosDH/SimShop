@@ -5,6 +5,7 @@ import model.SimShopModel;
 import view.SaleFormView;
 
 public class SaleFormPresenter {
+
     private final SaleFormView view;
     private final SimShopModel model;
     private final Runnable onSaleRegistered;

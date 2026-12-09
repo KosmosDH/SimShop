@@ -184,13 +184,13 @@ public final class Shop extends JPanel implements SaleFormView, SaleListView {
     }
 
     private void bind() {
-        submit.addActionListener(e -> formPresenter.addClicked());
-        filter.addActionListener(e -> listPresenter.refresh());
-        period.addActionListener(e -> listPresenter.refresh());
-        target.addActionListener(e -> listPresenter.refresh());
+        submit.addActionListener(_ -> formPresenter.addClicked());
+        filter.addActionListener(_ -> listPresenter.refresh());
+        period.addActionListener(_ -> listPresenter.refresh());
+        target.addActionListener(_ -> listPresenter.refresh());
         watch(query,listPresenter::refresh);
         for (var field : formFields) watch(field,this::clearError);
-        plan.addActionListener(e -> clearError());
+        plan.addActionListener(_ -> clearError());
     }
 
     @Override
