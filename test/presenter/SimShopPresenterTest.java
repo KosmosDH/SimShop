@@ -2,33 +2,28 @@ package presenter;
 
 import model.SimSale;
 import model.SimShopModel;
-import org.junit.jupiter.api.BeforeEach;
-import org.junit.jupiter.api.DisplayName;
-import org.junit.jupiter.api.Test;
 import view.SimShopView;
 
 import java.util.ArrayList;
 import java.util.List;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static test.TestAssert.*;
 
-@DisplayName("Модульные тесты презентера (SimShopPresenter)")
-class SimShopPresenterTest {
+public final class SimShopPresenterTest {
 
-    private SimShopModel model;
-    private FakeShopView view;
-    private SimShopPresenter presenter;
-
-    @BeforeEach
-    void setUp() {
-        model = new SimShopModel();
-        view = new FakeShopView();
-        presenter = new SimShopPresenter(model, view);
+    public static void runAll() {
+        testRefresh();
+        testOnAddSuccess();
+        testOnAddValidationError();
+        testFilterPeriodAndStatTariffListeners();
+        System.out.println("[OK] SimShopPresenterTest");
     }
 
-    @Test
-    @DisplayName("Обновление представления (refresh) передаёт отфильтрованные данные и расчёты")
-    void refreshTest() {
+    public static void testRefresh() {
+        SimShopModel model = new SimShopModel();
+        FakeShopView view = new FakeShopView();
+        SimShopPresenter presenter = new SimShopPresenter(model, view);
+
         view.filterTariff = "Безлим";
         view.filterName = "анна";
         view.statPeriod = "День";
@@ -47,12 +42,14 @@ class SimShopPresenterTest {
         assertEquals(1, view.uniqueCount);
     }
 
-    @Test
-    @DisplayName("Успешное добавление через onAdd очищает ошибку, обновляет таблицу и уведомляет view")
-    void onAddSuccessTest() {
+    public static void testOnAddSuccess() {
+        SimShopModel model = new SimShopModel();
+        FakeShopView view = new FakeShopView();
+        SimShopPresenter presenter = new SimShopPresenter(model, view);
+
         view.formValues = new String[]{"Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026"};
         view.formTariff = "Оптимум";
-        view.errorMessage = "Предыдущая ошибка";
+        view.errorMessage = "Старая ошибка";
 
         presenter.onAdd();
 
@@ -63,9 +60,11 @@ class SimShopPresenterTest {
         assertEquals(13, view.totalCount);
     }
 
-    @Test
-    @DisplayName("Ошибка валидации при onAdd показывает сообщение об ошибке и не добавляет запись")
-    void onAddValidationErrorTest() {
+    public static void testOnAddValidationError() {
+        SimShopModel model = new SimShopModel();
+        FakeShopView view = new FakeShopView();
+        SimShopPresenter presenter = new SimShopPresenter(model, view);
+
         view.formValues = new String[]{"Анна1", "4517", "012345", "450-010", "+79812223344", "03.12.2026"};
         view.formTariff = "Оптимум";
 
@@ -77,9 +76,11 @@ class SimShopPresenterTest {
         assertEquals(12, model.size());
     }
 
-    @Test
-    @DisplayName("Обработчики смены фильтра, периода и тарифа статистики пересчитывают представление")
-    void changeListenersRefreshViewTest() {
+    public static void testFilterPeriodAndStatTariffListeners() {
+        SimShopModel model = new SimShopModel();
+        FakeShopView view = new FakeShopView();
+        SimShopPresenter presenter = new SimShopPresenter(model, view);
+
         view.filterTariff = "Старт";
         presenter.onFilterChanged();
         assertEquals(3, view.shownCount);
@@ -93,7 +94,7 @@ class SimShopPresenterTest {
         assertEquals(900, view.tariffRevenue);
     }
 
-    private static class FakeShopView implements SimShopView {
+    private static final class FakeShopView implements SimShopView {
         String[] formValues = {"", "", "", "", "", ""};
         String formTariff = "Оптимум";
         String filterTariff = "Все";
@@ -135,5 +136,9 @@ class SimShopPresenterTest {
         @Override public void showError(String message) { this.errorMessage = message; }
         @Override public void clearError() { this.errorMessage = null; this.errorCleared = true; }
         @Override public void added(int id) { this.addedId = id; }
+    }
+
+    public static void main(String[] args) {
+        runAll();
     }
 }
