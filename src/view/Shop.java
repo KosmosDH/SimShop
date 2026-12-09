@@ -1,4 +1,5 @@
 package view;
+import model.DateFormats;
 
 import java.awt.*;
 import java.util.Arrays;
@@ -98,7 +99,7 @@ public final class Shop extends JPanel implements SimShopView {
             fields[i] = new JTextField();
             grid.add(input(titles[i],fields[i]));
         }
-        fields[5].setText(SimShopModel.TODAY.format(Validators.DATE));
+        fields[5].setText(SimShopModel.TODAY.format(DateFormats.DATE));
         grid.add(input("Тариф",plan));
         grid.add(input(" ",submit));
         submit.setUI(new javax.swing.plaf.basic.BasicButtonUI());

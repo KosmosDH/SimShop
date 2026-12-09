@@ -1,4 +1,5 @@
 package view;
+import model.DateFormats;
 import javax.swing.table.AbstractTableModel;
 import java.util.List;
 import java.util.function.ToIntFunction;
@@ -23,7 +24,7 @@ final class Journal extends AbstractTableModel {
         SimSale sale = rows.get(row);
         return switch(column) {
             case 0 -> id.applyAsInt(sale);
-            case 1 -> sale.date().format(Validators.DATE);
+            case 1 -> sale.date().format(DateFormats.DATE);
             case 2 -> sale.fullName();
             case 3 -> sale.phone();
             case 4 -> sale.tariff();
