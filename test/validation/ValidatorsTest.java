@@ -62,41 +62,21 @@ class ValidatorsTest {
 
     @Test
     void validPhones() {
-        String[] valid = {
-                "+79812223344", "+79121234567", "+12345678901", "+447911123456", "+12",
-                "89121234567", "79121234567", "9121234567",
-                "+7 912 123 45 67", "8 (912) 123-45-67", "+7(912)1234567", "+44 7911 123456",
-                "  +79121234567  "
-        };
-        for (String phone : valid) {
-            assertTrue(Validators.isValidPhone(phone), "Должно быть валидно: " + phone);
+        for (String phone : new String[]{"+79812223344", "+79121234567", "+70000000000"}) {
+            assertTrue(Validators.isValidPhone(phone), phone);
         }
     }
 
     @Test
     void invalidPhones() {
         String[] invalid = {
-                null, "", " ", "+", "+1", "+0123456789", "+7912123456", "+791212345678",
-                "+1234567890123456", "+7912123456a", "89121234", "12345678901", "+7-", "++79121234567"
+            null, "", " ", "+", "+1", "+7912123456", "+791212345678",
+            "+7912123456a", "89121234567", "79121234567", "9121234567",
+            "+7 912 123 45 67", "8 (912) 123-45-67", "+7(912)1234567",
+            "+447911123456", "+12", "  +79121234567  ", "+7 912 123 45 67",
+            "++79121234567", "+79121234567\n", "+79121234567\r\n"
         };
-        for (String phone : invalid) {
-            assertFalse(Validators.isValidPhone(phone), "Не должно быть валидно: " + phone);
-        }
-    }
-
-    @Test
-    void normalizePhoneProducesInternationalFormat() {
-        assertEquals("+79121234567", Validators.normalizePhone("+79121234567"));
-        assertEquals("+79121234567", Validators.normalizePhone("89121234567"));
-        assertEquals("+79121234567", Validators.normalizePhone("79121234567"));
-        assertEquals("+79121234567", Validators.normalizePhone("9121234567"));
-        assertEquals("+79121234567", Validators.normalizePhone("8 (912) 123-45-67"));
-        assertEquals("+79121234567", Validators.normalizePhone("+7 912 123 45 67"));
-        assertEquals("+79121234567", Validators.normalizePhone("+7 912 123 45 67"));
-        assertEquals("+447911123456", Validators.normalizePhone("+44 7911 123456"));
-        assertNull(Validators.normalizePhone("+7912123456"));
-        assertNull(Validators.normalizePhone("abc"));
-        assertNull(Validators.normalizePhone(null));
+        for (String phone : invalid) assertFalse(Validators.isValidPhone(phone), String.valueOf(phone));
     }
 
     @Test

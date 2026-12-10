@@ -12,7 +12,7 @@ class SaleFiltersTest {
 
     private static SimSale sale(String name, Tariff tariff) {
         return new SimSale(LocalDate.of(2026, 12, 3), name, "4512", "123456", "450-001",
-                "+79121234567", tariff, tariff.price());
+                "+79121234567", tariff.toString(), tariff.price());
     }
 
     @Test

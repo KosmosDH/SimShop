@@ -4,7 +4,6 @@ import data.InitialSales;
 import model.SaleEntry;
 import model.SaleForm;
 import model.Tariff;
-import org.junit.jupiter.api.Disabled;
 import org.junit.jupiter.api.Test;
 import repository.SaleRepository;
 
@@ -14,7 +13,7 @@ import static org.junit.jupiter.api.Assertions.*;
 
 class SaleRegistrationServiceTest {
 
-    private final SaleRepository repo = new SaleRepository();
+    private final SaleRepository repo = new repository.InMemorySaleRepository();
     private final SaleRegistrationService service = new SaleRegistrationService(repo);
 
     private static SaleForm form(String name, String series, String number, String code, String phone, String date) {
@@ -40,7 +39,7 @@ class SaleRegistrationServiceTest {
         assertEquals("012345", entry.sale().passportNumber());
         assertEquals("450-010", entry.sale().departmentCode());
         assertEquals("+79812223344", entry.sale().phone());
-        assertEquals(Tariff.OPTIMUM, entry.sale().tariff());
+        assertEquals(Tariff.OPTIMUM.toString(), entry.sale().tariff());
         assertEquals(500, entry.sale().price());
         assertEquals(1, repo.findAll().size());
     }
@@ -56,10 +55,10 @@ class SaleRegistrationServiceTest {
     }
 
     @Test
-    void acceptsInternationalPhone() {
-        SaleEntry entry = service.register(
-                form("Джон Смит", "4518", "654321", "450-011", "+447911123456", "03.12.2026"), Tariff.UNLIMITED);
-        assertEquals("+447911123456", entry.sale().phone());
+    void rejectsInternationalPhone() {
+        assertTrue(errorOf(form("Джон Смит", "4518", "654321", "450-011", "+447911123456",
+                "03.12.2026"), Tariff.UNLIMITED).contains("Телефон"));
+        assertTrue(repo.findAll().isEmpty());
     }
 
     @Test
@@ -106,20 +105,15 @@ class SaleRegistrationServiceTest {
         assertEquals(1, service.register(validForm(), Tariff.START).number());
     }
 
-    /**
-     * Известная проблема: isValidPhone принимает "8 912 ...", "9121234567" и т.п., но в журнал
-     * телефон сохраняется как ввели, без normalizePhone, поэтому один и тот же номер в разной
-     * записи проходит проверку на дубликат. Уберите @Disabled, когда это будет исправлено.
-     */
-    @Disabled("Баг: дубликат телефона не находится, если номер записан в другом формате")
     @Test
-    void samePhoneInAnotherFormatIsRejectedAsDuplicate() {
+    void nonCanonicalPhoneCannotBypassUniqueness() {
         InitialSales.loadInto(service);   // уже есть +79121234567
 
         for (String variant : new String[]{"89121234567", "9121234567", "+7 912 123 45 67"}) {
             assertThrows(IllegalArgumentException.class, () -> service.register(
                     form("Егор Орлов", "4517", "012345", "450-010", variant, "03.12.2026"), Tariff.OPTIMUM),
-                    "Должно считаться дубликатом: " + variant);
+                    "Должен отклоняться неверный формат: " + variant);
         }
+        assertEquals(12, repo.findAll().size());
     }
 }

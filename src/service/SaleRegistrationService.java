@@ -24,7 +24,7 @@ public final class SaleRegistrationService {
         validate(form, plan);
         SimSale sale = new SimSale(LocalDate.parse(form.dateText(), DATE), form.fullName(),
                 form.passportSeries(), form.passportNumber(), form.departmentCode(), form.phone(),
-                plan, plan.price());
+                plan.toString(), plan.price());
         return journal.add(sale).orElseThrow(() -> new IllegalArgumentException(PHONE_TAKEN));
     }
 
@@ -34,7 +34,7 @@ public final class SaleRegistrationService {
         require(isValidPassportNumber(form.passportNumber()), "Номер паспорта — нужны 6 цифр");
         require(isValidDepartmentCode(form.departmentCode()), "Код подразделения — формат 000-000");
         require(isValidPhone(form.phone()),
-                "Телефон — + и от 2 до 15 цифр, первая от 1 до 9; для +7 нужны ещё 10 цифр. Без пробелов и скобок");
+                "Телефон — +7 и ровно 10 цифр, без пробелов и скобок");
         require(!journal.containsPhone(form.phone()), PHONE_TAKEN);
         require(isValidDate(form.dateText()), "Дата — укажите существующую дату в формате ДД.ММ.ГГГГ");
         require(plan != null, "Тариф — выберите из списка");

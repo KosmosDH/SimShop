@@ -17,7 +17,7 @@ public final class SaleFilters {
         filters.add(new SaleFilter("Все", _ -> true));
 
         for (Tariff tariff : Tariff.values()) {
-            filters.add(new SaleFilter(tariff.toString(), sale -> sale.tariff() == tariff));
+            filters.add(new SaleFilter(tariff.toString(), sale -> tariff.toString().equals(sale.tariff())));
         }
 
         return List.copyOf(filters);
