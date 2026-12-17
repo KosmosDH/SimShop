@@ -1,17 +1,25 @@
 package model;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
 import repository.InMemorySaleRepository;
 
 import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static support.TestDates.CONTROL_DATE;
 
 class SimShopModelTest {
 
     private static SaleForm validForm() {
-        return new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026");
+        return validForm(CONTROL_DATE);
+    }
+
+    private static SaleForm validForm(LocalDate date) {
+        return new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79812223344",
+                date.format(DateFormats.DATE));
     }
 
     @Test
@@ -40,8 +48,27 @@ class SimShopModelTest {
     }
 
     @Test
-    void referenceDateIsFixed() {
-        assertEquals(LocalDate.of(2026, 12, 3), SimShopModel.TODAY);
+    void defaultModelUsesCurrentDateEvenWhenCreatedAroundMidnight() {
+        LocalDate before = LocalDate.now();
+        LocalDate date = new SimShopModel().referenceDate();
+        LocalDate after = LocalDate.now();
+        assertTrue(date.equals(before) || date.equals(after));
+    }
+
+    @ParameterizedTest
+    @MethodSource("support.TestDates#referenceDates")
+    void sameJournalCanBeCheckedOnDifferentDates(LocalDate date) {
+        var journal = new InMemorySaleRepository();
+        var onSaleDate = new SimShopModel(journal, date);
+        onSaleDate.register(validForm(date), Tariff.OPTIMUM);
+        var sixDaysLater = new SimShopModel(journal, date.plusDays(6));
+        var sevenDaysLater = new SimShopModel(journal, date.plusDays(7));
+        var sales = onSaleDate.filtered("Все", "");
+
+        assertEquals(1, onSaleDate.countPeriod(sales, "День"));
+        assertEquals(0, sixDaysLater.countPeriod(sales, "День"));
+        assertEquals(1, sixDaysLater.countPeriod(sales, "Неделя"));
+        assertEquals(0, sevenDaysLater.countPeriod(sales, "Неделя"));
     }
 
     @Test
@@ -78,7 +105,7 @@ class SimShopModelTest {
 
     @Test
     void statisticsDelegatesToService() {
-        SimShopModel model = new SimShopModel();
+        SimShopModel model = new SimShopModel(CONTROL_DATE);
         List<SimSale> all = model.entries().stream().map(SaleEntry::sale).toList();
 
         SaleStatistics stats = model.statistics(all, Period.WEEK, Tariff.PREMIUM);

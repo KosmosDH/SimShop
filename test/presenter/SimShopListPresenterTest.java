@@ -6,10 +6,11 @@ import org.junit.jupiter.api.Test;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static support.TestDates.CONTROL_DATE;
 
 class SimShopListPresenterTest {
 
-    private final SimShopModel model = new SimShopModel();
+    private final SimShopModel model = new SimShopModel(CONTROL_DATE);
     private final FakeShopView view = new FakeShopView();
     private final SimShopPresenter presenter = new SimShopPresenter(view, model);
 

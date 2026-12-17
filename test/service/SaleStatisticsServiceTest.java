@@ -10,11 +10,11 @@ import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static support.TestDates.CONTROL_DATE;
 
 class SaleStatisticsServiceTest {
 
-    private static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
-    private final SaleStatisticsService stats = new SaleStatisticsService(TODAY);
+    private final SaleStatisticsService stats = new SaleStatisticsService(CONTROL_DATE);
 
     private static SimSale sale(String date, String name, String passportNumber, Tariff tariff) {
         return new SimSale(LocalDate.parse(date), name, "4512", passportNumber, "450-001",

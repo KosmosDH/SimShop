@@ -4,6 +4,7 @@ import data.InitialSales;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Locale;
+import java.util.Objects;
 import repository.InMemorySaleRepository;
 import repository.SaleRepository;
 import service.SaleRegistrationService;
@@ -11,21 +12,35 @@ import service.SaleStatisticsService;
 
 public class SimShopModel {
 
-    public static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
-
+    private final LocalDate referenceDate;
     private final SaleRepository journal;
     private final SaleRegistrationService registration;
-    private final SaleStatisticsService statistics = new SaleStatisticsService(TODAY);
+    private final SaleStatisticsService statistics;
 
     public SimShopModel() {
-        this(new InMemorySaleRepository());
+        this(LocalDate.now());
+    }
+
+    /** Загружает учебные продажи и считает периоды относительно указанной даты. */
+    public SimShopModel(LocalDate referenceDate) {
+        this(new InMemorySaleRepository(), referenceDate);
         InitialSales.loadInto(registration);
     }
 
     /** Использует существующий журнал без повторной загрузки учебных данных. */
     public SimShopModel(SaleRepository journal) {
+        this(journal, LocalDate.now());
+    }
+
+    public SimShopModel(SaleRepository journal, LocalDate referenceDate) {
+        this.referenceDate = Objects.requireNonNull(referenceDate);
         this.journal = journal;
         this.registration = new SaleRegistrationService(journal);
+        this.statistics = new SaleStatisticsService(referenceDate);
+    }
+
+    public LocalDate referenceDate() {
+        return referenceDate;
     }
 
     /**

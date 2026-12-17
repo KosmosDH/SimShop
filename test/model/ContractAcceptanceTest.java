@@ -6,10 +6,11 @@ import org.junit.jupiter.params.provider.CsvSource;
 import java.util.List;
 import java.util.Locale;
 import static org.junit.jupiter.api.Assertions.*;
+import static support.TestDates.CONTROL_DATE;
 
 /** Контрольные значения Common и RoleC проверяются через обязательный публичный API. */
 class ContractAcceptanceTest {
-    private final SimShopModel model = new SimShopModel();
+    private final SimShopModel model = new SimShopModel(CONTROL_DATE);
 
     @ParameterizedTest
     @CsvSource({

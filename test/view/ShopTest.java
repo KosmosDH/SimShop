@@ -1,16 +1,22 @@
 package view;
 
+import model.DateFormats;
 import model.SimShopModel;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.MethodSource;
+import repository.InMemorySaleRepository;
 
 import javax.swing.*;
 import java.awt.*;
 import java.lang.reflect.InvocationTargetException;
+import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static support.TestDates.CONTROL_DATE;
 
 /** Проверяет окно целиком (Shop + презентеры + модель) без показа на экране. */
 class ShopTest {
@@ -70,11 +76,10 @@ class ShopTest {
         field(ui, "Номер паспорта").setText("012345");
         field(ui, "Код подразделения").setText("450-010");
         field(ui, "Номер телефона").setText("+79812223344");
-        field(ui, "Дата оформления").setText("03.12.2026");
     }
 
     private static Shop newShop() {
-        return new Shop(new SimShopModel());
+        return new Shop(new SimShopModel(CONTROL_DATE));
     }
 
     private static int rgb(JLabel label) {
@@ -82,6 +87,23 @@ class ShopTest {
     }
 
     // ---------- тесты ----------
+
+    @ParameterizedTest
+    @MethodSource("support.TestDates#referenceDates")
+    void defaultFormDateAndStatisticsAgree(LocalDate date) throws Throwable {
+        onEdt(() -> {
+            Shop ui = new Shop(new SimShopModel(new InMemorySaleRepository(), date));
+            assertEquals(date.format(DateFormats.DATE), field(ui, "Дата оформления").getText());
+            assertEquals("0", ui.count.getText());
+            fillValidForm(ui);
+            ui.submit.doClick(0);
+            assertEquals(1, table(ui).getRowCount());
+            for (int i = 0; i < ui.period.getItemCount(); i++) {
+                ui.period.setSelectedIndex(i);
+                assertEquals("1", ui.count.getText());
+            }
+        });
+    }
 
     @Test
     void initialState() throws Throwable {

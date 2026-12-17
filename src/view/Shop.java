@@ -37,6 +37,7 @@ public final class Shop extends JPanel implements SimShopView {
         setBorder(createEmptyBorder(10,12,10,12));
         target.setSelectedItem(Tariff.UNLIMITED);
         plan.setSelectedItem(Tariff.OPTIMUM);
+        date.setText(model.referenceDate().format(DateFormats.DATE));
         add(formAndFilters(),BorderLayout.NORTH);
         add(log());
         add(statistics(),BorderLayout.SOUTH);
@@ -96,7 +97,6 @@ public final class Shop extends JPanel implements SimShopView {
         phone.setToolTipText("8 (981) 222-33-44, +7 981 222-33-44, +44 20 7946 0958 или 0044 20 7946 0958");
         grid.add(input("Номер телефона",phone));
         grid.add(input("Дата оформления",date));
-        date.setText(SimShopModel.TODAY.format(DateFormats.DATE));
         grid.add(input("Тариф",plan));
         grid.add(input(" ",submit));
         submit.setUI(new javax.swing.plaf.basic.BasicButtonUI());
