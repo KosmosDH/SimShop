@@ -34,7 +34,7 @@ class SimShopModelTest {
         SaleEntry entry = model.register(validForm(), Tariff.OPTIMUM);
 
         assertEquals(13, entry.number());
-        assertEquals(Tariff.OPTIMUM, entry.sale().tariff());
+        assertEquals(Tariff.OPTIMUM.toString(), entry.sale().tariff());
         assertEquals(500, entry.sale().price());
         assertEquals(LocalDate.of(2026, 12, 3), entry.sale().date());
         assertEquals(13, model.entries().size());

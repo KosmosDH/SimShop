@@ -8,6 +8,6 @@ public record SimSale(
         String passportNumber,
         String departmentCode,
         String phone,
-        Tariff tariff,
+        String tariff,
         int price
 ) { }

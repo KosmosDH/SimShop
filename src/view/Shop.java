@@ -3,7 +3,6 @@ import model.DateFormats;
 
 import java.awt.*;
 import java.util.List;
-import java.util.Locale;
 import javax.swing.*;
 import javax.swing.event.*;
 import javax.swing.table.DefaultTableCellRenderer;
@@ -11,7 +10,7 @@ import static javax.swing.BorderFactory.*;
 import model.*;
 import presenter.*;
 
-public final class Shop extends JPanel implements SaleFormView, SaleListView {
+public final class Shop extends JPanel implements SimShopView {
     private static final Color BLUE = new Color(0x2465ac), PALE = new Color(0xe6edf7),
             LINE = new Color(0xcbd5e2), INK = new Color(0x182e48);
     private static final Font BODY = new Font("Dialog",Font.PLAIN,14);
@@ -31,8 +30,7 @@ public final class Shop extends JPanel implements SaleFormView, SaleListView {
     final JLabel[] ranks = {label(""),label(""),label("")};
     private final Journal journal = new Journal();
     private final JTable table = new JTable(journal);
-    private final SaleFormPresenter formPresenter;
-    private final SaleListPresenter listPresenter;
+    private final SimShopPresenter presenter;
 
     public Shop(SimShopModel model) {
         super(new BorderLayout(0,8));
@@ -43,10 +41,9 @@ public final class Shop extends JPanel implements SaleFormView, SaleListView {
         add(formAndFilters(),BorderLayout.NORTH);
         add(log());
         add(statistics(),BorderLayout.SOUTH);
-        listPresenter = new SaleListPresenter(this,model);
-        formPresenter = new SaleFormPresenter(this,model,listPresenter::refresh);
+        presenter = new SimShopPresenter(this,model);
         bind();
-        listPresenter.start();
+        presenter.start();
     }
 
     private static JLabel label(String text) {
@@ -184,49 +181,45 @@ public final class Shop extends JPanel implements SaleFormView, SaleListView {
     }
 
     private void bind() {
-        submit.addActionListener(_ -> formPresenter.addClicked());
-        filter.addActionListener(_ -> listPresenter.refresh());
-        period.addActionListener(_ -> listPresenter.refresh());
-        target.addActionListener(_ -> listPresenter.refresh());
-        watch(query,listPresenter::refresh);
+        submit.addActionListener(_ -> presenter.onAdd());
+        filter.addActionListener(_ -> presenter.onFilterChanged());
+        period.addActionListener(_ -> presenter.onPeriodChanged());
+        target.addActionListener(_ -> presenter.onStatTariffChanged());
+        watch(query,presenter::onFilterChanged);
         for (var field : formFields) watch(field,this::clearError);
         plan.addActionListener(_ -> clearError());
     }
 
-    @Override
-    public SaleForm getSaleForm() {
-        return new SaleForm(fullName.getText(),passportSeries.getText(),passportNumber.getText(),
-                departmentCode.getText(),phone.getText(),date.getText());
+    @Override public String[] formValues() {
+        return new String[]{fullName.getText(), passportSeries.getText(), passportNumber.getText(),
+                departmentCode.getText(), phone.getText(), date.getText()};
     }
 
-    @Override public Tariff getTariff() { return (Tariff)plan.getSelectedItem(); }
-    @Override public SaleFilter getTariffFilter() { return (SaleFilter)filter.getSelectedItem(); }
-    @Override public String getFullNameQuery() { return query.getText(); }
-    @Override public Period getPeriod() { return (Period)period.getSelectedItem(); }
-    @Override public Tariff getRevenueTariff() { return (Tariff)target.getSelectedItem(); }
+    @Override public String formTariff() { return selectedText(plan); }
+    @Override public String filterTariff() { return selectedText(filter); }
+    @Override public String filterName() { return query.getText(); }
+    @Override public String statPeriod() { return selectedText(period); }
+    @Override public String statTariff() { return selectedText(target); }
 
-    @Override public void showEntries(List<SaleEntry> entries) { journal.update(entries); }
-
-    @Override
-    public void showStatistics(SaleStatistics statistics,int totalSales) {
-        shown.setText("Показано "+statistics.shown()+" из "+totalSales);
-        status.setText(shown.getText()+"     Выручка: "+statistics.revenue()+" ₽     Средний чек: "
-                +formatAverage(statistics));
-        count.setText(String.valueOf(statistics.periodCount()));
-        amount.setText(statistics.tariffRevenue()+" ₽");
-        unique.setText("Уникальных клиентов: "+statistics.uniqueClients());
-        showTopTariffs(statistics.topTariffs());
+    private static String selectedText(JComboBox<?> box) {
+        return box.getSelectedItem() == null ? null : box.getSelectedItem().toString();
     }
 
-    private static String formatAverage(SaleStatistics statistics) {
-        return statistics.averagePrice().isPresent()
-                ? String.format(Locale.ROOT,"%.2f ₽",statistics.averagePrice().getAsDouble())
-                : "—";
+    @Override public void showTable(List<SaleEntry> entries) { journal.update(entries); }
+
+    @Override public void showStatus(int visible, int total, int revenue, String average) {
+        shown.setText("Показано " + visible + " из " + total);
+        status.setText(shown.getText() + "     Выручка: " + revenue + " ₽     Средний чек: "
+                + average + ("—".equals(average) ? "" : " ₽"));
     }
 
-    private void showTopTariffs(List<SaleStatistics.TariffCount> top) {
-        for (int i=0;i<ranks.length;i++) {
-            ranks[i].setText(i<top.size() ? top.get(i).tariff()+" — "+top.get(i).count() : " ");
+    @Override public void showPeriodCount(int n) { count.setText(String.valueOf(n)); }
+    @Override public void showTariffRevenue(int sum) { amount.setText(sum + " ₽"); }
+    @Override public void showUnique(int n) { unique.setText("Уникальных клиентов: " + n); }
+
+    @Override public void showTop3(List<String> lines) {
+        for (int i = 0; i < ranks.length; i++) {
+            ranks[i].setText(i < lines.size() ? lines.get(i) : " ");
         }
     }
 

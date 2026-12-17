@@ -1,27 +1,13 @@
 package repository;
 
-import java.util.LinkedHashMap;
 import java.util.List;
-import java.util.Map;
 import java.util.Optional;
 import model.SaleEntry;
 import model.SimSale;
 
-public final class SaleRepository {
-
-    private final Map<String, SaleEntry> byPhone = new LinkedHashMap<>();
-
-    public synchronized boolean containsPhone(String phone) {
-        return byPhone.containsKey(phone);
-    }
-
-    /** @return сохранённая запись или пусто, если телефон уже оформлен */
-    public synchronized Optional<SaleEntry> add(SimSale sale) {
-        SaleEntry entry = new SaleEntry(byPhone.size() + 1, sale);
-        return byPhone.putIfAbsent(sale.phone(), entry) == null ? Optional.of(entry) : Optional.empty();
-    }
-
-    public synchronized List<SaleEntry> findAll() {
-        return List.copyOf(byPhone.values());
-    }
+/** Хранилище продаж; добавление и проверка уникальности телефона атомарны. */
+public interface SaleRepository {
+    boolean containsPhone(String phone);
+    Optional<SaleEntry> add(SimSale sale);
+    List<SaleEntry> findAll();
 }

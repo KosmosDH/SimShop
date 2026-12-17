@@ -203,6 +203,9 @@ class ShopTest {
                     {"Номер паспорта", "12345", "Номер паспорта"},
                     {"Код подразделения", "450001", "Код подразделения"},
                     {"Номер телефона", "+7912123456", "Телефон"},
+                    {"Номер телефона", "89812223344", "Телефон"},
+                    {"Номер телефона", "+7(981)2223344", "Телефон"},
+                    {"Номер телефона", "+447911123456", "Телефон"},
                     {"Номер телефона", "+79121234567", "Телефон"},   // уже есть в журнале
                     {"Дата оформления", "2026-12-03", "Дата"},
                     {"Дата оформления", "32.12.2026", "Дата"},
@@ -284,6 +287,64 @@ class ShopTest {
             assertEquals(3, table(ui).getRowCount());
             assertEquals("Показано 3 из 13", ui.shown.getText());
             assertEquals("Добавлена запись № 13", ui.message.getText());
+        });
+    }
+
+    @Test
+    void allControlRowsAndSelectorsThroughSwingEvents() throws Throwable {
+        onEdt(() -> {
+            Shop ui = newShop();
+            // filter index, query, rows, revenue, average, day, week, month, year
+            Object[][] cases = {
+                {0, "", 12, 9000, "750.00", 4, 8, 6, 11},
+                {3, "", 4, 3600, "900.00", 2, 3, 2, 4},
+                {0, "анна", 2, 2400, "1200.00", 1, 1, 1, 2},
+                {1, "", 3, 900, "300.00", 1, 2, 1, 2},
+                {3, "АННА", 1, 900, "900.00", 1, 1, 1, 1},
+                {0, "яяяя", 0, 0, "—", 0, 0, 0, 0}
+            };
+            int[][] tariffSums = {
+                {900, 1500, 3600, 3000}, {0, 0, 3600, 0}, {0, 0, 900, 1500},
+                {900, 0, 0, 0}, {0, 0, 900, 0}, {0, 0, 0, 0}
+            };
+            for (int row = 0; row < cases.length; row++) {
+                Object[] c = cases[row];
+                ui.filter.setSelectedIndex((int)c[0]);
+                ui.query.setText((String)c[1]);
+                assertEquals(c[2], table(ui).getRowCount());
+                assertEquals("Показано " + c[2] + " из 12     Выручка: " + c[3]
+                        + " ₽     Средний чек: " + c[4] + ("—".equals(c[4]) ? "" : " ₽"), ui.status.getText());
+                for (int period = 0; period < 4; period++) {
+                    ui.period.setSelectedIndex(period);
+                    assertEquals(String.valueOf(c[5 + period]), ui.count.getText());
+                }
+                for (int tariff = 0; tariff < 4; tariff++) {
+                    ui.target.setSelectedIndex(tariff);
+                    assertEquals(tariffSums[row][tariff] + " ₽", ui.amount.getText());
+                }
+            }
+        });
+    }
+
+    @Test
+    void nullTariffShowsErrorAndDoesNotAdd() throws Throwable {
+        onEdt(() -> {
+            Shop ui = newShop();
+            fillValidForm(ui);
+            ui.plan.setSelectedIndex(-1);
+            ui.submit.doClick(0);
+            assertTrue(ui.message.getText().contains("Тариф"));
+            assertEquals(RED, rgb(ui.message));
+            assertEquals(12, table(ui).getRowCount());
+            ui.plan.setSelectedIndex(1);
+            assertEquals(" ", ui.message.getText());
+            ui.submit.doClick(0);
+            assertEquals(13, table(ui).getRowCount());
+            String[] counts = {"5", "9", "7", "12"};
+            for (int i = 0; i < counts.length; i++) {
+                ui.period.setSelectedIndex(i);
+                assertEquals(counts[i], ui.count.getText());
+            }
         });
     }
 }

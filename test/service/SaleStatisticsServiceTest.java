@@ -18,18 +18,18 @@ class SaleStatisticsServiceTest {
 
     private static SimSale sale(String date, String name, String passportNumber, Tariff tariff) {
         return new SimSale(LocalDate.parse(date), name, "4512", passportNumber, "450-001",
-                "+7900" + passportNumber, tariff, tariff.price());
+                "+7900" + passportNumber, tariff.toString(), tariff.price());
     }
 
     private static List<SimSale> seed() {
-        SaleRepository repo = new SaleRepository();
+        SaleRepository repo = new repository.InMemorySaleRepository();
         InitialSales.loadInto(new SaleRegistrationService(repo));
         return repo.findAll().stream().map(SaleEntry::sale).toList();
     }
 
     private static List<SimSale> where(List<SimSale> sales, Tariff tariff, String nameQuery) {
         return sales.stream()
-                .filter(s -> tariff == null || s.tariff() == tariff)
+                .filter(s -> tariff == null || tariff.toString().equals(s.tariff()))
                 .filter(SaleFilters.fullNameContains(nameQuery))
                 .toList();
     }

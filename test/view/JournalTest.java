@@ -42,7 +42,7 @@ class JournalTest {
         assertEquals("03.12.2026", journal.getValueAt(0, 1));
         assertEquals("Анна Смирнова", journal.getValueAt(0, 2));
         assertEquals("+79121234567", journal.getValueAt(0, 3));
-        assertEquals(Tariff.UNLIMITED, journal.getValueAt(0, 4));
+        assertEquals("Безлим", journal.getValueAt(0, 4));
         assertEquals(900, journal.getValueAt(0, 5));
         assertEquals("4512 123456", journal.getValueAt(0, 6));
         assertEquals("05.03.2026", journal.getValueAt(8, 1));

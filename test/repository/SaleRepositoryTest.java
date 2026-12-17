@@ -15,19 +15,19 @@ class SaleRepositoryTest {
 
     private static SimSale sale(String name, String phone, Tariff tariff) {
         return new SimSale(LocalDate.of(2026, 12, 3), name, "4512", "123456", "450-001",
-                phone, tariff, tariff.price());
+                phone, tariff.toString(), tariff.price());
     }
 
     @Test
     void newRepositoryIsEmpty() {
-        SaleRepository repo = new SaleRepository();
+        SaleRepository repo = new repository.InMemorySaleRepository();
         assertTrue(repo.findAll().isEmpty());
         assertFalse(repo.containsPhone("+79121234567"));
     }
 
     @Test
     void addAssignsConsecutiveNumbers() {
-        SaleRepository repo = new SaleRepository();
+        SaleRepository repo = new repository.InMemorySaleRepository();
         SimSale first = sale("Анна Смирнова", "+79121234567", Tariff.UNLIMITED);
         SimSale second = sale("Иван Петров", "+79121234568", Tariff.START);
 
@@ -44,7 +44,7 @@ class SaleRepositoryTest {
 
     @Test
     void duplicatePhoneIsRejectedAndNumberingIsNotAffected() {
-        SaleRepository repo = new SaleRepository();
+        SaleRepository repo = new repository.InMemorySaleRepository();
         repo.add(sale("Анна Смирнова", "+79121234567", Tariff.UNLIMITED));
 
         Optional<SaleEntry> duplicate = repo.add(sale("Другой Клиент", "+79121234567", Tariff.START));
@@ -58,7 +58,7 @@ class SaleRepositoryTest {
 
     @Test
     void containsPhoneChecksExactString() {
-        SaleRepository repo = new SaleRepository();
+        SaleRepository repo = new repository.InMemorySaleRepository();
         repo.add(sale("Анна Смирнова", "+79121234567", Tariff.UNLIMITED));
         assertTrue(repo.containsPhone("+79121234567"));
         assertFalse(repo.containsPhone("+79121234568"));
@@ -67,7 +67,7 @@ class SaleRepositoryTest {
 
     @Test
     void findAllKeepsInsertionOrder() {
-        SaleRepository repo = new SaleRepository();
+        SaleRepository repo = new repository.InMemorySaleRepository();
         repo.add(sale("Первый Клиент", "+79000000003", Tariff.START));
         repo.add(sale("Второй Клиент", "+79000000001", Tariff.START));
         repo.add(sale("Третий Клиент", "+79000000002", Tariff.START));
@@ -78,7 +78,7 @@ class SaleRepositoryTest {
 
     @Test
     void findAllReturnsIndependentUnmodifiableSnapshot() {
-        SaleRepository repo = new SaleRepository();
+        SaleRepository repo = new repository.InMemorySaleRepository();
         repo.add(sale("Анна Смирнова", "+79121234567", Tariff.UNLIMITED));
         List<SaleEntry> snapshot = repo.findAll();
 

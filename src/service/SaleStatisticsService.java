@@ -34,25 +34,25 @@ public final class SaleStatisticsService {
                 uniqueClients(sales));
     }
 
-    private int countInPeriod(List<SimSale> sales, Period period) {
+    public int countInPeriod(List<SimSale> sales, Period period) {
         return (int) sales.stream().filter(sale -> period.includes(sale.date(), referenceDate)).count();
     }
 
-    private int revenue(List<SimSale> sales) {
+    public int revenue(List<SimSale> sales) {
         return sales.stream().mapToInt(SimSale::price).sum();
     }
 
-    private OptionalDouble averagePrice(List<SimSale> sales) {
+    public OptionalDouble averagePrice(List<SimSale> sales) {
         return sales.stream().mapToInt(SimSale::price).average();
     }
 
-    private int revenueByTariff(List<SimSale> sales, Tariff tariff) {
-        return sales.stream().filter(sale -> sale.tariff() == tariff).mapToInt(SimSale::price).sum();
+    public int revenueByTariff(List<SimSale> sales, Tariff tariff) {
+        return sales.stream().filter(sale -> tariff != null && tariff.toString().equals(sale.tariff())).mapToInt(SimSale::price).sum();
     }
 
-    private List<TariffCount> topTariffs(List<SimSale> sales) {
+    public List<TariffCount> topTariffs(List<SimSale> sales) {
         Map<Tariff, Long> counts = sales.stream()
-                .collect(Collectors.groupingBy(SimSale::tariff, Collectors.counting()));
+                .collect(Collectors.groupingBy(sale -> Tariff.fromLabel(sale.tariff()), Collectors.counting()));
         return counts.entrySet().stream()
                 .map(entry -> new TariffCount(entry.getKey(), entry.getValue()))
                 .sorted(Comparator.comparingLong(TariffCount::count).reversed()
@@ -61,7 +61,7 @@ public final class SaleStatisticsService {
                 .toList();
     }
 
-    private int uniqueClients(List<SimSale> sales) {
+    public int uniqueClients(List<SimSale> sales) {
         return (int) sales.stream()
                 .map(sale -> sale.passportSeries() + " " + sale.passportNumber())
                 .distinct().count();

@@ -5,26 +5,26 @@ import model.SaleForm;
 import model.SimShopModel;
 import model.Tariff;
 import org.junit.jupiter.api.Test;
-import view.SaleFormView;
+import view.SimShopView;
 
 import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
-class SaleFormPresenterTest {
+class SimShopFormPresenterTest {
 
     private final SimShopModel model = new SimShopModel();
-    private final FakeFormView view = new FakeFormView();
+    private final FakeShopView view = new FakeShopView();
     private final List<String> events = view.events;
-    private final SaleFormPresenter presenter = new SaleFormPresenter(view, model, () -> events.add("refresh"));
+    private final SimShopPresenter presenter = new SimShopPresenter(view, model);
 
     @Test
     void successfulAddRefreshesListBeforeShowingAdded() {
         view.form = new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026");
         view.tariff = Tariff.OPTIMUM;
 
-        presenter.addClicked();
+        presenter.onAdd();
 
         assertEquals(List.of("clearError", "refresh", "added"), events);
         assertNotNull(view.added);
@@ -38,7 +38,7 @@ class SaleFormPresenterTest {
         view.form = new SaleForm("Анна1", "4517", "012345", "450-010", "+79812223344", "03.12.2026");
         view.tariff = Tariff.OPTIMUM;
 
-        presenter.addClicked();
+        presenter.onAdd();
 
         assertEquals(List.of("error"), events);
         assertTrue(view.error.contains("ФИО"));
@@ -51,7 +51,7 @@ class SaleFormPresenterTest {
         view.form = new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026");
         view.tariff = null;
 
-        presenter.addClicked();
+        presenter.onAdd();
 
         assertTrue(view.error.contains("Тариф"));
         assertEquals(12, model.entries().size());
@@ -62,7 +62,7 @@ class SaleFormPresenterTest {
         view.form = new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79121234567", "03.12.2026");
         view.tariff = Tariff.START;
 
-        presenter.addClicked();
+        presenter.onAdd();
 
         assertEquals("Телефон уже оформлен", view.error);
         assertEquals(12, model.entries().size());
@@ -73,24 +73,11 @@ class SaleFormPresenterTest {
         view.form = new SaleForm("Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026");
         view.tariff = Tariff.START;
 
-        presenter.addClicked();
-        presenter.addClicked();
+        presenter.onAdd();
+        presenter.onAdd();
 
         assertEquals("Телефон уже оформлен", view.error);
         assertEquals(13, model.entries().size());
     }
 
-    private static final class FakeFormView implements SaleFormView {
-        final List<String> events = new ArrayList<>();
-        SaleForm form;
-        Tariff tariff;
-        String error;
-        SaleEntry added;
-
-        @Override public SaleForm getSaleForm() { return form; }
-        @Override public Tariff getTariff() { return tariff; }
-        @Override public void showError(String message) { error = message; events.add("error"); }
-        @Override public void clearError() { error = null; events.add("clearError"); }
-        @Override public void showAdded(SaleEntry entry) { added = entry; events.add("added"); }
-    }
 }
