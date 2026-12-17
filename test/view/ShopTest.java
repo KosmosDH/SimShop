@@ -203,9 +203,12 @@ class ShopTest {
                     {"Номер паспорта", "12345", "Номер паспорта"},
                     {"Код подразделения", "450001", "Код подразделения"},
                     {"Номер телефона", "+7912123456", "Телефон"},
-                    {"Номер телефона", "89812223344", "Телефон"},
-                    {"Номер телефона", "+7(981)2223344", "Телефон"},
-                    {"Номер телефона", "+447911123456", "Телефон"},
+                    {"Номер телефона", "9812223344", "Телефон"},
+                    {"Номер телефона", "79812223344", "Телефон"},
+                    {"Номер телефона", "44 20 7946 0958", "Телефон"},
+                    {"Номер телефона", "89121234567", "Телефон уже оформлен"},
+                    {"Номер телефона", "+7(9812223344", "Телефон"},
+                    {"Номер телефона", "+44 79ab 123456", "Телефон"},
                     {"Номер телефона", "+79121234567", "Телефон"},   // уже есть в журнале
                     {"Дата оформления", "2026-12-03", "Дата"},
                     {"Дата оформления", "32.12.2026", "Дата"},
@@ -223,6 +226,52 @@ class ShopTest {
 
                 input.setText(good);
                 assertEquals(" ", ui.message.getText(), "сообщение должно очищаться при правке поля");
+            }
+        });
+    }
+
+    @Test
+    void clearingSelectorsDoesNotInterruptRefreshOrRegistration() throws Throwable {
+        onEdt(() -> {
+            Shop ui = newShop();
+            ui.period.setSelectedIndex(-1);
+            ui.target.setSelectedIndex(-1);
+            ui.filter.setSelectedIndex(-1);
+            ui.query.setText("анна");
+            assertEquals(2, table(ui).getRowCount());
+            assertEquals("0", ui.count.getText());
+            assertEquals("0 ₽", ui.amount.getText());
+            fillValidForm(ui);
+            ui.submit.doClick(0);
+            assertEquals("Добавлена запись № 13", ui.message.getText());
+            ui.period.setSelectedIndex(0);
+            ui.target.setSelectedIndex(2);
+            assertEquals("1", ui.count.getText());
+            assertEquals("900 ₽", ui.amount.getText());
+            assertEquals("Показано 2 из 13", ui.shown.getText());
+        });
+    }
+
+    @Test
+    void formattedPhonesAreSavedOnceAndDuplicatesDoNotChangeStatistics() throws Throwable {
+        onEdt(() -> {
+            Shop ui = newShop();
+            fillValidForm(ui);
+            JTextField phone = field(ui, "Номер телефона");
+            phone.setText("8 (981) 222-33-44");
+            ui.submit.doClick(0);
+            assertEquals("+79812223344", table(ui).getValueAt(12, 3));
+            phone.setText("+44 20 7946 0958");
+            ui.submit.doClick(0);
+            assertEquals("+442079460958", table(ui).getValueAt(13, 3));
+            String status = ui.status.getText();
+            for (String duplicate : List.of("+79812223344", "0044 20 7946 0958")) {
+                phone.setText(duplicate);
+                ui.submit.doClick(0);
+                assertEquals("Телефон уже оформлен", ui.message.getText());
+                assertEquals(RED, rgb(ui.message));
+                assertEquals(14, table(ui).getRowCount());
+                assertEquals(status, ui.status.getText());
             }
         });
     }

@@ -55,10 +55,14 @@ class SaleRegistrationServiceTest {
     }
 
     @Test
-    void rejectsInternationalPhone() {
-        assertTrue(errorOf(form("Джон Смит", "4518", "654321", "450-011", "+447911123456",
-                "03.12.2026"), Tariff.UNLIMITED).contains("Телефон"));
-        assertTrue(repo.findAll().isEmpty());
+    void internationalPhoneHasOneKeyAcrossPrefixes() {
+        SaleEntry added = service.register(form("Джон Смит", "4518", "654321", "450-011",
+                "00 44 7911 123456", "03.12.2026"), Tariff.UNLIMITED);
+        assertEquals("+447911123456", added.sale().phone());
+        assertTrue(repo.containsPhone("+44 7911 123-456"));
+        assertEquals("Телефон уже оформлен", errorOf(form("Егор Орлов", "4517", "012345",
+                "450-010", "+447911123456", "03.12.2026"), Tariff.START));
+        assertEquals(1, repo.findAll().size());
     }
 
     @Test
@@ -109,10 +113,10 @@ class SaleRegistrationServiceTest {
     void nonCanonicalPhoneCannotBypassUniqueness() {
         InitialSales.loadInto(service);   // уже есть +79121234567
 
-        for (String variant : new String[]{"89121234567", "9121234567", "+7 912 123 45 67"}) {
-            assertThrows(IllegalArgumentException.class, () -> service.register(
+        for (String variant : new String[]{"89121234567", "8 (912) 123-45-67", "+7 912 123 45 67"}) {
+            assertEquals("Телефон уже оформлен", errorOf(
                     form("Егор Орлов", "4517", "012345", "450-010", variant, "03.12.2026"), Tariff.OPTIMUM),
-                    "Должен отклоняться неверный формат: " + variant);
+                    variant);
         }
         assertEquals(12, repo.findAll().size());
     }

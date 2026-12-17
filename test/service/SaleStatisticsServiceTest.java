@@ -18,7 +18,7 @@ class SaleStatisticsServiceTest {
 
     private static SimSale sale(String date, String name, String passportNumber, Tariff tariff) {
         return new SimSale(LocalDate.parse(date), name, "4512", passportNumber, "450-001",
-                "+7900" + passportNumber, tariff.toString(), tariff.price());
+                "+79000" + passportNumber, tariff.toString(), tariff.price());
     }
 
     private static List<SimSale> seed() {

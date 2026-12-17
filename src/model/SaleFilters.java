@@ -7,12 +7,16 @@ import java.util.Objects;
 import java.util.function.Predicate;
 
 public final class SaleFilters {
+    private static final List<SaleFilter> TARIFF_FILTERS = createTariffFilters();
 
     private SaleFilters() {}
 
     /** «Все» и по одному фильтру на каждый тариф. */
     public static List<SaleFilter> byTariff() {
+        return TARIFF_FILTERS;
+    }
 
+    private static List<SaleFilter> createTariffFilters() {
         List<SaleFilter> filters = new ArrayList<>();
         filters.add(new SaleFilter("Все", _ -> true));
 
@@ -21,6 +25,16 @@ public final class SaleFilters {
         }
 
         return List.copyOf(filters);
+    }
+
+    public static Predicate<SimSale> matching(String tariff, String nameQuery) {
+        if (tariff == null) return fullNameContains(nameQuery);
+        for (SaleFilter filter : TARIFF_FILTERS) {
+            if (filter.name().equals(tariff)) {
+                return filter.condition().and(fullNameContains(nameQuery));
+            }
+        }
+        return _ -> false;
     }
 
     /** ФИО содержит {@code query} без учёта регистра; пустой запрос подходит всем. */

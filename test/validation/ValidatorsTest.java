@@ -1,6 +1,9 @@
 package validation;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.CsvSource;
+import model.PhoneNumbers;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -60,20 +63,43 @@ class ValidatorsTest {
         }
     }
 
-    @Test
-    void validPhones() {
-        for (String phone : new String[]{"+79812223344", "+79121234567", "+70000000000"}) {
-            assertTrue(Validators.isValidPhone(phone), phone);
-        }
+    @ParameterizedTest
+    @CsvSource({
+            "+79812223344, +79812223344",
+            "+70000000000, +70000000000",
+            "89121234567, +79121234567",
+            "8 (912) 123-45-67, +79121234567",
+            "+7(912)1234567, +79121234567",
+            "'  +7 912 123‑45‑67  ', +79121234567",
+            "+1 (202) 555-0123, +12025550123",
+            "00 44 20 7946 0958, +442079460958",
+            "+33 1.23.45.67.89, +33123456789",
+            "+49 30 123456, +4930123456",
+            "+123456789012345, +123456789012345"
+    })
+    void validPhones(String input, String canonical) {
+        assertTrue(Validators.isValidPhone(input));
+        assertEquals(canonical, PhoneNumbers.normalize(input));
+        assertEquals(canonical, PhoneNumbers.normalize(canonical));
+    }
+
+    @ParameterizedTest
+    @CsvSource({"79121234567", "9121234567", "(912) 123-45-67"})
+    void russianNumbersRequireEightOrPlusSeven(String input) {
+        assertFalse(Validators.isValidPhone(input));
+        assertNull(PhoneNumbers.normalize(input));
     }
 
     @Test
     void invalidPhones() {
         String[] invalid = {
             null, "", " ", "+", "+1", "+7912123456", "+791212345678",
-            "+7912123456a", "89121234567", "79121234567", "9121234567",
-            "+7 912 123 45 67", "8 (912) 123-45-67", "+7(912)1234567",
-            "+447911123456", "+12", "  +79121234567  ", "+7 912 123 45 67",
+            "+7912123456a", "+12", "123456789", "+0123456789", "00044123456789",
+            "007912123456", "0079121234567", "8123456789", "44 20 7946 0958",
+            "+1234567890123456", "44+7911123456", "12345678901",
+            "+7 (912 123-45-67", "+7 912)1234567", "+7 () 9121234567", "8 ((912))1234567",
+            "+7 912--123-45-67", "-89121234567", "+79121234567-", "+44 20/7946/0958",
+            "+44 20 7946 0958 ext. 1", "1-".repeat(10_000) + "1",
             "++79121234567", "+79121234567\n", "+79121234567\r\n"
         };
         for (String phone : invalid) assertFalse(Validators.isValidPhone(phone), String.valueOf(phone));

@@ -69,6 +69,16 @@ class ContractAcceptanceTest {
         }
     }
 
+    @Test void countryCodeIsPartOfPhoneIdentity() {
+        assertNull(add("+7 202 555 0123", "Старт"));
+        assertNull(add("+1 (202) 555-0123", "Премиум"));
+        var before = model.filtered("Все", "Орлов");
+        assertEquals(List.of("+72025550123", "+12025550123"), before.stream().map(SimSale::phone).toList());
+        assertEquals("Телефон уже оформлен", add("001 202 555 0123", "Оптимум"));
+        assertEquals("Телефон уже оформлен", add("8 (202) 555-01-23", "Оптимум"));
+        assertEquals(before, model.filtered("Все", "Орлов"));
+    }
+
     @Test void nullAndEmptyFieldsAreRejectedWithoutMutation() {
         String[] good = {"Егор Орлов", "4517", "012345", "450-010", "+79812223344", "03.12.2026"};
         String[] names = {"ФИО", "Серия паспорта", "Номер паспорта", "Код подразделения", "Телефон", "Дата"};

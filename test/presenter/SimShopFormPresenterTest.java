@@ -1,13 +1,10 @@
 package presenter;
 
-import model.SaleEntry;
 import model.SaleForm;
 import model.SimShopModel;
 import model.Tariff;
 import org.junit.jupiter.api.Test;
-import view.SimShopView;
 
-import java.util.ArrayList;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -31,6 +28,22 @@ class SimShopFormPresenterTest {
         assertEquals(13, view.added.number());
         assertEquals(13, model.entries().size());
         assertNull(view.error);
+    }
+
+    @Test
+    void confirmationBelongsToSubmittedSaleEvenIfAnotherSaleArrivesDuringRefresh() {
+        view.form = new SaleForm("Егор Орлов", "4517", "012345", "450-010", "8 (981) 222-33-44", "03.12.2026");
+        view.tariff = Tariff.OPTIMUM;
+        view.afterTableUpdate = () -> model.register(new SaleForm("Иван Петров", "4512", "234567",
+                "450-002", "+44 20 7946 0958", "03.12.2026"), Tariff.START);
+
+        presenter.onAdd();
+
+        assertEquals(14, model.entries().size());
+        assertEquals(13, view.added.number());
+        assertEquals("+79812223344", view.added.sale().phone());
+        assertEquals(13, view.total);
+        assertEquals(9500, view.revenue);
     }
 
     @Test

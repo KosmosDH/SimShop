@@ -3,9 +3,9 @@ package model;
 import data.InitialSales;
 import java.time.LocalDate;
 import java.util.List;
-import repository.SaleRepository;
-import repository.InMemorySaleRepository;
 import java.util.Locale;
+import repository.InMemorySaleRepository;
+import repository.SaleRepository;
 import service.SaleRegistrationService;
 import service.SaleStatisticsService;
 
@@ -13,12 +13,19 @@ public class SimShopModel {
 
     public static final LocalDate TODAY = LocalDate.of(2026, 12, 3);
 
-    private final SaleRepository journal = new InMemorySaleRepository();
-    private final SaleRegistrationService registration = new SaleRegistrationService(journal);
+    private final SaleRepository journal;
+    private final SaleRegistrationService registration;
     private final SaleStatisticsService statistics = new SaleStatisticsService(TODAY);
 
     public SimShopModel() {
+        this(new InMemorySaleRepository());
         InitialSales.loadInto(registration);
+    }
+
+    /** Использует существующий журнал без повторной загрузки учебных данных. */
+    public SimShopModel(SaleRepository journal) {
+        this.journal = journal;
+        this.registration = new SaleRegistrationService(journal);
     }
 
     /**
@@ -39,11 +46,26 @@ public class SimShopModel {
         return statistics.calculate(sales, period, revenueTariff);
     }
 
-    /** Контракт задания: неизменяемая выборка в порядке оформления. */
+    /** Номера строк и общий размер относятся к одному снимку журнала. */
+    public record Selection(List<SaleEntry> entries, int total) {
+        public Selection {
+            entries = List.copyOf(entries);
+        }
+
+        public List<SimSale> sales() {
+            return entries.stream().map(SaleEntry::sale).toList();
+        }
+    }
+
+    public Selection select(String tariff, String nameQuery) {
+        var all = entries();
+        var matches = SaleFilters.matching(tariff, nameQuery);
+        var shown = all.stream().filter(entry -> matches.test(entry.sale())).toList();
+        return new Selection(shown, all.size());
+    }
+
     public List<SimSale> filtered(String tariff, String nameQuery) {
-        return entries().stream().map(SaleEntry::sale)
-                .filter(sale -> "Все".equals(tariff) || sale.tariff().equals(tariff))
-                .filter(SaleFilters.fullNameContains(nameQuery)).toList();
+        return select(tariff, nameQuery).sales();
     }
 
     public String tryAdd(String fullName, String series, String number, String code,
@@ -57,6 +79,7 @@ public class SimShopModel {
     }
 
     public int countPeriod(List<SimSale> list, String period) {
+        if (period == null) return 0;
         for (Period value : Period.values()) {
             if (value.toString().equals(period)) return statistics.countInPeriod(list, value);
         }

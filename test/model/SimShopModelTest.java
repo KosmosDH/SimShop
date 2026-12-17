@@ -1,6 +1,7 @@
 package model;
 
 import org.junit.jupiter.api.Test;
+import repository.InMemorySaleRepository;
 
 import java.time.LocalDate;
 import java.util.List;
@@ -21,6 +22,21 @@ class SimShopModelTest {
         for (int i = 0; i < entries.size(); i++) {
             assertEquals(i + 1, entries.get(i).number());
         }
+    }
+
+    @Test
+    void selectionKeepsRowsAndTotalsTogetherWhenJournalChanges() {
+        var journal = new InMemorySaleRepository();
+        var first = new SimShopModel(journal);
+        first.register(validForm(), Tariff.OPTIMUM);
+        var other = new SimShopModel(journal);
+        var snapshot = other.select("Оптимум", "егор");
+        first.register(new SaleForm("Егор Орлов", "4517", "012345", "450-010",
+                "+1 (202) 555-0123", "03.12.2026"), Tariff.OPTIMUM);
+        assertEquals(1, snapshot.total());
+        assertEquals(1, snapshot.sales().size());
+        assertEquals(1, snapshot.entries().getFirst().number());
+        assertEquals(2, other.select("Все", "").total());
     }
 
     @Test

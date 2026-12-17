@@ -2,6 +2,7 @@ package validation;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
+import model.PhoneNumbers;
 import static model.DateFormats.DATE;
 
 public final class Validators {
@@ -26,15 +27,20 @@ public final class Validators {
     }
 
     public static boolean isValidPhone(String s) {
-        return s != null && s.matches("^\\+7[0-9]{10}$");
+        return PhoneNumbers.normalize(s) != null;
     }
 
     public static boolean isValidDate(String s) {
-        if (s == null || !s.matches("^\\d{2}\\.\\d{2}\\.\\d{4}$")) return false;
+        return parseDate(s) != null;
+    }
+
+    public static LocalDate parseDate(String s) {
+        if (s == null || !s.matches("^\\d{2}\\.\\d{2}\\.\\d{4}$")) return null;
         try {
-            return LocalDate.parse(s, DATE).getYear() > 0;
+            LocalDate date = LocalDate.parse(s, DATE);
+            return date.getYear() > 0 ? date : null;
         } catch (DateTimeParseException invalid) {
-            return false;
+            return null;
         }
     }
 }

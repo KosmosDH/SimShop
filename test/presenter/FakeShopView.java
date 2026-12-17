@@ -11,6 +11,7 @@ final class FakeShopView implements SimShopView {
     Tariff tariff;
     String error;
     SaleEntry added;
+    Runnable afterTableUpdate = () -> {};
     SaleFilter tariffFilter = SaleFilters.byTariff().getFirst();
     String query = "";
     Period period = Period.DAY;
@@ -18,7 +19,7 @@ final class FakeShopView implements SimShopView {
     List<SaleEntry> entries = List.of();
     List<String> top = List.of();
     String average;
-    int total, revenue, periodCount, tariffRevenue, unique;
+    int shown, total, revenue, periodCount, tariffRevenue, unique;
 
     @Override public String[] formValues() {
         return new String[]{form.fullName(), form.passportSeries(), form.passportNumber(),
@@ -29,9 +30,13 @@ final class FakeShopView implements SimShopView {
     @Override public String filterName() { return query; }
     @Override public String statPeriod() { return period.toString(); }
     @Override public String statTariff() { return revenueTariff.toString(); }
-    @Override public void showTable(List<SaleEntry> list) { entries = list; events.add("refresh"); }
+    @Override public void showTable(List<SaleEntry> list) {
+        entries = list;
+        events.add("refresh");
+        afterTableUpdate.run();
+    }
     @Override public void showStatus(int shown, int total, int revenue, String average) {
-        this.total = total; this.revenue = revenue; this.average = average;
+        this.shown = shown; this.total = total; this.revenue = revenue; this.average = average;
     }
     @Override public void showPeriodCount(int n) { periodCount = n; }
     @Override public void showTariffRevenue(int sum) { tariffRevenue = sum; }

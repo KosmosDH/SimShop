@@ -1,5 +1,4 @@
 package view;
-import model.DateFormats;
 
 import java.awt.*;
 import java.util.List;
@@ -8,7 +7,8 @@ import javax.swing.event.*;
 import javax.swing.table.DefaultTableCellRenderer;
 import static javax.swing.BorderFactory.*;
 import model.*;
-import presenter.*;
+import presenter.SimShopListener;
+import presenter.SimShopPresenter;
 
 public final class Shop extends JPanel implements SimShopView {
     private static final Color BLUE = new Color(0x2465ac), PALE = new Color(0xe6edf7),
@@ -30,7 +30,6 @@ public final class Shop extends JPanel implements SimShopView {
     final JLabel[] ranks = {label(""),label(""),label("")};
     private final Journal journal = new Journal();
     private final JTable table = new JTable(journal);
-    private final SimShopPresenter presenter;
 
     public Shop(SimShopModel model) {
         super(new BorderLayout(0,8));
@@ -41,8 +40,8 @@ public final class Shop extends JPanel implements SimShopView {
         add(formAndFilters(),BorderLayout.NORTH);
         add(log());
         add(statistics(),BorderLayout.SOUTH);
-        presenter = new SimShopPresenter(this,model);
-        bind();
+        var presenter = new SimShopPresenter(this, model);
+        bind(presenter);
         presenter.start();
     }
 
@@ -94,6 +93,7 @@ public final class Shop extends JPanel implements SimShopView {
         grid.add(input("Серия паспорта",passportSeries));
         grid.add(input("Номер паспорта",passportNumber));
         grid.add(input("Код подразделения",departmentCode));
+        phone.setToolTipText("8 (981) 222-33-44, +7 981 222-33-44, +44 20 7946 0958 или 0044 20 7946 0958");
         grid.add(input("Номер телефона",phone));
         grid.add(input("Дата оформления",date));
         date.setText(SimShopModel.TODAY.format(DateFormats.DATE));
@@ -180,12 +180,12 @@ public final class Shop extends JPanel implements SimShopView {
         });
     }
 
-    private void bind() {
-        submit.addActionListener(_ -> presenter.onAdd());
-        filter.addActionListener(_ -> presenter.onFilterChanged());
-        period.addActionListener(_ -> presenter.onPeriodChanged());
-        target.addActionListener(_ -> presenter.onStatTariffChanged());
-        watch(query,presenter::onFilterChanged);
+    private void bind(SimShopListener listener) {
+        submit.addActionListener(_ -> listener.onAdd());
+        filter.addActionListener(_ -> listener.onFilterChanged());
+        period.addActionListener(_ -> listener.onPeriodChanged());
+        target.addActionListener(_ -> listener.onStatTariffChanged());
+        watch(query, listener::onFilterChanged);
         for (var field : formFields) watch(field,this::clearError);
         plan.addActionListener(_ -> clearError());
     }

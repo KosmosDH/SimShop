@@ -2,7 +2,6 @@ package presenter;
 
 import model.*;
 import org.junit.jupiter.api.Test;
-import view.SimShopView;
 
 import java.util.List;
 
@@ -20,7 +19,7 @@ class SimShopListPresenterTest {
 
         assertEquals(12, view.entries.size());
         assertEquals(12, view.total);
-        assertEquals(12, view.entries.size());
+        assertEquals(12, view.shown);
         assertEquals(9000, view.revenue);
         assertEquals(4, view.periodCount);
         assertEquals(3600, view.tariffRevenue);
@@ -36,7 +35,7 @@ class SimShopListPresenterTest {
         assertEquals(3, view.entries.size());
         assertTrue(view.entries.stream().allMatch(e -> Tariff.START.toString().equals(e.sale().tariff())));
         assertEquals(12, view.total, "общее число записей не зависит от фильтра");
-        assertEquals(3, view.entries.size());
+        assertEquals(3, view.shown);
         assertEquals(900, view.revenue);
     }
 
@@ -77,7 +76,7 @@ class SimShopListPresenterTest {
 
         assertTrue(view.entries.isEmpty());
         assertEquals(12, view.total);
-        assertEquals(0, view.entries.size());
+        assertEquals(0, view.shown);
         assertEquals("—", view.average);
         assertTrue(view.top.isEmpty());
     }
