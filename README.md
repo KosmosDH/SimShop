@@ -1,5 +1,7 @@
 # SimShop
 
+[Русская версия ↓](#на-русском)
+
 A team coursework application for a mobile phone shop, built in Java 25 with Swing. It registers fictional SIM-card sales, filters the journal and summarizes sales; data is kept in memory. The original, detailed Russian documentation and screenshots follow below.
 
 ## Getting started
@@ -8,7 +10,11 @@ Use JDK 25 and Maven. Run `mvn clean test` and then `java -cp target/classes Mai
 
 ---
 
-# SimShop — оформление SIM-карт
+## На русском
+
+[English ↑](#simshop)
+
+### SimShop — оформление SIM-карт
 
 Учебное приложение для салона связи на Java 25 и Swing. Оператор оформляет SIM-карту, ищет продажи по тарифу и ФИО и видит статистику по найденным записям. При каждом запуске в памяти создаётся журнал из 12 учебных продаж. Новые записи сохраняются до закрытия окна. Паспортные данные вымышлены.
 
